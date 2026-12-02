@@ -6,8 +6,29 @@ The frontend consumes **only** the HTTP API (API.md). It never imports ML or age
 
 ## 1. Stack (PRD D-7)
 
-Vite + React 18 + TypeScript (strict) · React Router · TanStack Query (all server state) · Recharts ·
-MSW (mock API) · Tailwind · Vitest + Testing Library · Playwright (E2E) · `openapi-typescript` for API types.
+Vite 8 + React 19 + TypeScript 5.9 (strict) · React Router 7 · TanStack Query 5 (all server state) · MSW 3 (mock API) ·
+Tailwind 4 · Vitest + Testing Library · Playwright (E2E) · `openapi-typescript` for API types. React 19 is required by
+affectUI. Recharts is installed but not used yet: the overview charts are small custom components (DotMatrix,
+MiniBars, Distribution), so the Evaluation charts can still use it.
+`noUncheckedIndexedAccess` is off, because the unmodified affectUI files do not compile with it.
+
+**UI components: [affectUI](https://affectui.com) (PRD D-19, accepted 2026-12-02).** affectUI is not an npm
+package. Each component is a single `.tsx` file with its styles inside, added with the shadcn CLI or by copying the
+file. Rules for using it here:
+- Put the copied files in `frontend/src/components/ui/` and do not edit them. Our own components in `components/`
+  (LabelBadge, RiskBadge, …) wrap them, so a library update means re-copying a file, not merging edits.
+- **Use free (MIT) items only.** Using a Pro item needs a team decision and a purchased licence first.
+  Record each copied item and its version or date in `frontend/src/components/ui/README.md`.
+- Free items in use (checked 2026-12-02): Badge, Button, Card, Skeleton, Tooltip, Text Field, Spinner, Dialog, Select,
+  Segmented Control, Empty State, Pagination. Data Table, Stat Card, Usage Meter, Toaster and Command Menu are **Pro**
+  and are not used. The email table, StatCard and ConfidenceBar are our own components built on plain elements.
+- Security rules still apply: email content is rendered as plain text. Before wrapping an affectUI component that
+  receives email-derived text, check that it never uses `dangerouslySetInnerHTML` or renders markdown or HTML.
+- Theming is done with affectUI's CSS variables, including dark mode. Tailwind stays for page layout. affectUI does
+  not need Tailwind, so the two don't conflict.
+- Install command: `npx shadcn@latest add https://www.affectui.com/r/<slug>.json` (registry configured in
+  `frontend/components.json`). The look is themed in `src/index.css` through `--aui-*` tokens and the components' own
+  `--ui-*` variables (flat cards, violet primary button), never by editing the copied files.
 
 ## 2. Structure
 
@@ -21,9 +42,14 @@ frontend/src/
   components/          presentational only (props in, JSX out): LabelBadge, RiskBadge, ConfidenceBar,
                        StatCard, ConfusionMatrix, MetricTable, EvidenceList, HighlightedBody, TacticChips,
                        EmptyState, ErrorState, MockBanner, StatusPill
-  pages/               Overview, EmailReview, EmailInvestigation, ModelEvaluation, Submit (optional)
-  mocks/               MSW handlers + fixtures typed against schema.d.ts
+  pages/               Overview, Emails (review), EmailDetail (investigation), Evaluation, NotFound
+  mocks/               MSW handlers + fixtures typed against schema.d.ts (invented data, example.* domains)
+e2e/                   Playwright specs; screenshots go to e2e/screenshots/ (git-ignored, MOCK data)
 ```
+
+Layout: a left sidebar (search, nav with live counts, ML-label counts, a "routed to agents" meter and the served
+model) and a top bar (breadcrumb, Live/Offline pill from `/health`, "Updated Ns ago", a 24h/7d/30d range kept in the
+URL as `?range=`). Data refreshes every 15 s; refreshes never animate. Only first paint uses a short entrance.
 
 Rule: **no business logic in components.** Data fetching lives in `api/hooks.ts`, and transformations live in `lib/`.
 
@@ -33,11 +59,15 @@ Rule: **no business logic in components.** Data fetching lives in `api/hooks.ts`
 - StatCards: total analysed, legitimate, spam, "likely phishing" (with an "agent finding" tag, because it is not an ML label), % routed to agents, agent failures.
 - Model card: served `model_version` plus headline test metrics (macro-F1, spam recall, FPR, FNR) from `/metrics.test_report`. If that is null, show "Final evaluation not yet run".
 - Chart: label distribution (bar). Risk distribution (bar).
+- Activity: a dot-column chart of emails per hour/6 h/day by ML label for the selected range. The API has no
+  time-series endpoint, so it is built from the latest ≤ 100 emails of `GET /emails?from=…`, and the caption says so.
+- Spam share: spam / classified, plus a grid of the 64 most recent emails coloured by outcome.
 - Table: recent suspicious emails (`stats.recent_suspicious`) → link to the investigation page.
+- A callout appears when any email is `agent_failed`, linking to the filtered list.
 
 ### 3.2 Email Review `/emails`
 - Table: received time, sender, subject, label, confidence, risk, status.
-- Filters: label (legitimate/spam), risk (multi), likely phishing (yes/no), status; a search box (`q`, debounced 300 ms); sorting; pagination.
+- Filters: label (legitimate/spam), risk (single value, because the API takes one `risk_level`), likely phishing (yes/no), status, time range; a search box (`q`, debounced 300 ms); sorting by received time or confidence; pagination (20/50/100).
 - Filters are kept in the URL query string, so links can be shared and Back works.
 
 ### 3.3 Email Investigation `/emails/:id`
@@ -74,4 +104,7 @@ Every data view handles: loading (skeleton), empty (`EmptyState` with guidance),
 - `lib/`: unit tests (defang, highlightEvidence including overlapping and repeated quotes, query-string round trip).
 - Components: render tests for every status and null section.
 - Pages: integration tests with MSW.
-- E2E (Playwright, against the real backend with `MockPredictor` + `FakeLLMClient`): submit an email → see it in the list → open it → evidence and explanation are displayed.
+- E2E now (`npm run e2e`): Playwright against the Vite dev server with the MSW mock API on port 5174. Covers the overview, range toggle, list filters/search → investigation (highlights, defanged URLs, no links in the body), agent_failed → retry, and evaluation "not yet available". It saves screenshots for visual review.
+- E2E later (Playwright, against the real backend with `MockPredictor` + `FakeLLMClient`): submit an email → see it in the list → open it → evidence and explanation are displayed. Not written yet, because there is no Submit page.
+
+Run: `cd frontend && npm run typecheck && npm run lint && npm test && npm run e2e`.

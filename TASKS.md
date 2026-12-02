@@ -47,8 +47,8 @@ Each task: **ID · owner · depends on · acceptance criteria.** A task is done 
 | ML-9 | Dev 1 | ML-5 | Feature analysis (coefficients, permutation importance, ablations) | `feature_analysis.json` + plots |
 | AG-4 | Dev 2 | AG-2 | `GeminiLLMClient`: JSON-schema output + Pydantic re-validation, retries, timeouts, safety-block handling, cost | Live smoke test passes; tokens and cost recorded |
 | AG-5 | Dev 2 | AG-4 | Injection fixtures + hardening (AGENTS.md §6) | All injection fixtures behave as specified |
-| AG-6 | Dev 2 (all annotate) | ML-1, AG-3 | Build the 200-email gold set (50 dev / 150 test); double-annotate 50 | Gold files committed; κ reported |
-| AG-7 | Dev 2 | AG-4, AG-6 | Eval runner; iterate prompts on the **dev** set only | `agents/eval/RESULTS.md` has dev rows per prompt version |
+| AG-6 | Dev 2 (all annotate) | ML-1, AG-3 | ~~Build the 200-email gold set (50 dev / 150 test); double-annotate 50~~ **Dropped (PRD D-20).** The 50-email `val_sel` selection is kept as the AG-7 eval sample | — |
+| AG-7 | Dev 2 | AG-4 | Eval runner over the fixed 50-email `val_sel` sample with label-free metrics only (PRD D-20); iterate prompts on it | `agents/eval/RESULTS.md` has validation rows per prompt version |
 | BE-4 | Dev 3 | BE-2, ML-3, AG-4 | Swap in the real predictor and orchestrator via settings; startup recovery of stuck emails | Integration tests pass with fixture artifacts; manual test with a real key |
 | BE-5 | Dev 3 | BE-2 | `/stats`, `/metrics` (reads the real files), filters and search | Tests with seeded DB and fixture metrics files |
 | BE-6 | Dev 3 | BE-4, ML-1 | `seed.py`: submit a sample of the test split for the demo | Seeds N emails; idempotent on `body_sha256` |
@@ -62,9 +62,9 @@ Each task: **ID · owner · depends on · acceptance criteria.** A task is done 
 | ID | Owner | Depends | Task | Acceptance criteria |
 |---|---|---|---|---|
 | ML-10 | Dev 1 | ML-8 | Final test run + error analysis (ML.md §9) | `test_report.json`, `error_analysis.json`; test access logged once |
-| AG-8 | Dev 2 | G3, AG-6 | Agent evaluation on the 150 test gold emails (AGENTS.md §8.2) | Results file + RESULTS.md row |
+| AG-8 | Dev 2 | G3, AG-7 | Final label-free agent evaluation on a test-split sample (AGENTS.md §8.2, PRD D-20) | Results file + RESULTS.md row |
 | X-4 | Dev 1 + Dev 2 | ML-10, AG-8 | System A/B/C evaluation incl. §6.2 experiment (TESTING.md §6) | Separate classification and quality tables; CI on any claimed gain |
-| X-5 | All | AG-8 | Rater study B vs C (TESTING.md §6.3) | 50 emails rated by ≥2 raters; agreement reported |
+| X-5 | All | AG-8 | ~~Rater study B vs C (TESTING.md §6.3)~~ **Dropped (PRD D-21)** | — |
 | BE-7 | Dev 3 | BE-4 | Full docker-compose (db, backend, frontend) | `docker compose up` brings up a working demo from a clean clone + `.env` |
 | FE-5 | Dev 4 | BE-7 | Playwright E2E: happy path + agent_failed path | Passes in CI against compose with mocks |
 
@@ -106,6 +106,6 @@ Unblocking deliverables that should land early: **MockPredictor (ML-2)**, **Fake
 | OQ-3 LLM budget/model | X-0, revisited after AG-7 |
 | OQ-4 mailbox ingestion | X-0 |
 | OQ-5 timeline | X-0 |
-| OQ-6 raters | X-0, needed by X-5 |
+| ~~OQ-6 raters~~ | moot (PRD D-21) |
 | OQ-7 demo deployment target | Phase 3 start |
 | `T_legit` miss-rate target (0.5 %) | ML-8 with Dev 2 |

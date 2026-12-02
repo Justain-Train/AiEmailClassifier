@@ -26,7 +26,7 @@ The goal and deliverables come from `Project Proposal-1.pdf` via PRD.md.
 3. When architecture or behaviour changes, update the matching doc in the same PR.
 4. Write tests alongside implementation. Run the relevant suite (TESTING.md §1) before saying work is done, and report the actual result, including failures.
 5. Never hardcode secrets. All configuration comes from env vars via `pydantic-settings` (Python) or `VITE_*` (frontend). Add new vars to `.env.example`.
-6. Keep ML experiments reproducible: config file + seed + data/split hashes + git SHA for every run. Never read the test split outside `ml.scripts.final_test`.
+6. Keep ML experiments reproducible: config file + seed + data/split hashes + git SHA for every run. Never read the test split outside `ml.scripts.final_test` (one logged exception: the agent gold sampler, PRD D-17).
 7. Prompts live only in `agents/prompts/*.md`, versioned and immutable once released. Never put prompts in route handlers or anywhere outside `agents/`.
 8. Use typed contracts everywhere: Pydantic on the Python side, generated OpenAPI types on the frontend.
 9. **Never fabricate evaluation metrics.** Never present placeholder or mock numbers as project results. Mock data must carry `is_placeholder: true` and a visible MOCK label. If a number doesn't exist yet, say "not yet measured".

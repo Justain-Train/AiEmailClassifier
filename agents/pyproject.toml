@@ -10,6 +10,10 @@ dependencies = [
     "pydantic-settings>=2.6",
 ]
 
+# Offline evaluation scripts in agents/eval/ (not part of the runtime package).
+[dependency-groups]
+eval = ["pyarrow>=17"]
+
 [tool.uv.sources]
 contracts = { workspace = true }
 

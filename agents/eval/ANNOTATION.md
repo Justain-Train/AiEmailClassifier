@@ -1,6 +1,6 @@
 # Agent gold-set annotation guide
 
-**Status: v1, accepted 2026-12-02 (AG-3). The peer review was waived by Dev 2.**
+**Status: not in use. The gold set was dropped (PRD D-20, 2026-12-02).** Kept in case a gold set is added later. v1 was accepted 2026-12-02 (AG-3; peer review waived by Dev 2).
 Used for AG-6 (build the gold set) and scored against in AG-7/AG-8 (AGENTS.md §8.2).
 Sections marked *Proposed* are not yet in AGENTS.md/PRD and need sign-off.
 
@@ -13,7 +13,14 @@ Sections marked *Proposed* are not yet in AGENTS.md/PRD and need sign-off.
 ### Split policy
 - Dev gold may be read freely during prompt iteration. **Test gold** is read only by the final AG-8 run (after G3 prompt freeze). Mirror CLAUDE.md rule 6: don't open, grep, or use test-gold emails for prompt writing, examples, or error analysis. Each AG-8 run is logged.
 - Gold emails must come from the frozen split file `data/splits/v1.json` (ML.md §3), selected by `row_hash`, with no hash in both dev and test.
-- **Open (spec gap):** CLAUDE.md rule 6 and ML.md say the ML test split is read only by `ml.scripts.final_test`, but AGENTS.md §8.1 draws agent-test gold from that split. Someone must decide who extracts the 150 test emails (and that this extraction is logged like `test_access_log.jsonl`). Until decided, do not build the test gold.
+- **Test-split access (PRD D-17, accepted):** only `agents/eval/sample_gold.py --allow-test` may read the ML test split, to select the 150 test emails. Each run is logged in `artifacts/metrics/test_access_log.jsonl`.
+
+### Workflow
+1. The coordinator runs `uv run python agents/eval/sample_gold.py --gold-split dev`. This writes `gold/dev_selection.json` (committed: ids only, plus reserves and the double-annotated subset) and `gold/work/dev_packet.jsonl` (gitignored: email text plus a blank template).
+2. Each annotator copies the packet to `gold/work/raw/<annotator>.jsonl`, sets `annotator`, and fills the fields. Double-annotated emails are listed in `double_annotated` in the selection file; everyone else annotates their assigned share only.
+3. Before handing in, run `uv run python agents/eval/validate_gold.py gold/work/raw/<annotator>.jsonl` and fix every problem it reports. It checks the rules in §2 and §4 and grounds every quote with `agents.grounding`. URL quotes are only checked against the body until the URL extractor exists (ML-2).
+   When it passes, export the text-free copy for committing: `... validate_gold.py gold/work/raw/<annotator>.jsonl --export agents/eval/gold/raw`. Never commit the working copy itself, because it contains the email text.
+4. A skipped email (`notes: "skip"`) is replaced by the next reserve id of the same stratum. The coordinator looks up the stratum in the selection file.
 
 ## 2. What you label per email
 
@@ -114,7 +121,7 @@ Location: `agents/eval/gold/dev.jsonl`, `agents/eval/gold/test.jsonl` (final), a
 ```
 
 - `tactics`, `risk_level`, `location`, and `evidence[].tactic` use the literals in `contracts/src/contracts/agents.py` (`Tactic`, `RiskLevel`, `Location`). `likely_phishing` and the evidence `quote` match the `InvestigationResult` / `Evidence` field names. The contract's `Evidence.id` and `rationale` are not needed in gold.
-- `email_id` is a reference only. The eval runner loads the email text from the processed dataset by hash.
+- `email_id` is a reference only. The eval runner loads the email text by hash from `data/processed/emails_v1.parquet` (ML-1, `uv run python -m ml.scripts.prepare_data`).
 - **Do not commit email bodies** in gold files. This repo has no stated dataset licence or PII policy (open item, see below). Quotes are short excerpts; treat even those as potentially personal data until the policy is decided, and keep the gold files private to the team if the datasets are not redistributable.
 
 ## 8. Safety
@@ -123,11 +130,12 @@ Location: `agents/eval/gold/dev.jsonl`, `agents/eval/gold/test.jsonl` (final), a
 - Never paste gold emails or quotes into external tools, chatbots, translators, or LLMs. The only permitted LLM path for gold emails is the configured eval runner (AG-7/AG-8). This applies doubly to test gold.
 - Don't put email bodies in tickets, PRs, chats, or logs; refer to `email_id`.
 
-## 9. Doc changes and spec gaps (for the reviewer)
+## 9. Where the open items are tracked
 
-1. AGENTS.md §8.1: add the gold file format (§7 above), the per-field κ definitions (§6.7), and the double-annotation split between dev and test.
-2. AGENTS.md §8.1 vs CLAUDE.md rule 6 / ML.md: who may read the ML test split to build the agent-test gold, and how the access is logged.
-3. PRD §7/§9: add the proposals marked *Proposed* here (adjudication, weighting, evidence not in κ).
-4. Data licence and PII policy for committing gold files: not found in the docs; open item for PRD §9.
-5. Resolved: a credential/payment request without a link is high (PRD D-15; AGENTS.md §3 updated).
-6. Gold stratification (label × ML confidence bucket × routed) needs ML predictions, which means stratification happens before annotation but ML confidence must stay hidden from annotators (§6.2).
+The peer review of AG-3 was waived by Dev 2 (2026-12-02). The items this guide raised are tracked here:
+
+1. Gold file format, κ definitions, the double-annotation split and adjudication: PRD D-16 (*Proposed*), linked from AGENTS.md §8.1.
+2. Resolved: test-split access for the gold sampler is PRD D-17 (accepted). The sampling scheme is PRD D-18 (*Proposed*).
+3. Data licence and PII policy for committing gold files: PRD OQ-9.
+4. Resolved: a credential/payment request without a link is high (PRD D-15; AGENTS.md §3).
+5. Stratifying the gold set by ML confidence bucket needs ML predictions (ML-3 or later). Annotators still never see the confidence (§6.2).

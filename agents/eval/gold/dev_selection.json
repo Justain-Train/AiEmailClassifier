@@ -1,0 +1,404 @@
+{
+  "gold_split": "dev",
+  "source_split": "val_sel",
+  "generated_at": "2026-12-02T08:45:29Z",
+  "git_sha": "6fa760f7dfaac40148090f56a6c81d8232b280b1",
+  "seed": 42,
+  "split_sha256": "290cb1eddc7ef694c62c543763fa7c911434fccbb93b77f7a9cc52797a4b6b52",
+  "data_sha256": "7adf876b5b5b601f29b42b98507f9692dc17c3d40fd30e88d6a1180f4208f657",
+  "stratify_by": [
+    "label",
+    "source"
+  ],
+  "per_stratum": 5,
+  "body_chars_range": [
+    50,
+    5000
+  ],
+  "confidence_buckets": null,
+  "n_items": 50,
+  "excluded_by_length": {
+    "legitimate/CEAS_08": 135,
+    "legitimate/Enron": 68,
+    "legitimate/Ling": 34,
+    "legitimate/SpamAssasin": 24,
+    "spam/CEAS_08": 34,
+    "spam/Enron": 70,
+    "spam/Ling": 12,
+    "spam/Nazario": 2,
+    "spam/Nigerian_Fraud": 5,
+    "spam/SpamAssasin": 17
+  },
+  "shortfall": {},
+  "double_annotated": [
+    "0765567430c223ba05cf9b7bf17a7766070c4f72bc4379ea3f93a990684abaa2",
+    "2fe16c417f85407160a4466eaed85d08c95b59561deac3fe4b3f83287ee4a37d",
+    "4837a1cfd20540aa7e6fa0e2ffdfc137570902130655b993930bab367ec764cd",
+    "499b3dfbe0c77249db9fe46577f2b54a22ac719a0d100a488c196ff5dbfcdbcc",
+    "4a826b716d454967588024bab1f4a417a514211937a1387ca3f0cd98db1aa8b7",
+    "52f3768c768443a44bdc709cca3e3e3700f547e9820dda86e31eaff5baf60f83",
+    "7e1990d74c4d001a8b10d2852f0a6962c345a29b76c849ed16e8457c0a89d5d7",
+    "850bdbec85b34de9c18454fe9a79f1812d5727a5c9e8cb99e94f5124be4b3b5a",
+    "8647f5855b36e7e13b7bcd2e0baf161b7f765dea35f2fa4e82612a7b6a21c602",
+    "8c65248087f361371713788ac578ea670a2961e36351f371dc3c82874f94c569",
+    "91b174c30a5aac1c02b5887957520d3c5c71ac9ebe41c74f7625043d80c29c3c",
+    "926cb8f20492348f7bb83cfc9ce4780b3b136c377d7ea91f5fe86ebcf2d2a1bd",
+    "975c975212867ade18eb11a0e15d03ed9e8fafc4d55a214311b2843fe14d7226",
+    "c240510e164f72bc65731f3c8c621e00ad09323571869a048e0aa786994e31e7",
+    "d8e5226c9d58b1fc0cc97830df9408345dac607401afcd9d20e177f37b30abf6"
+  ],
+  "items": [
+    {
+      "email_id": "35c524574ad46bb987494ce5f31ee529ea2400aa1ac218ce21aa635352d7be44",
+      "label": "legitimate",
+      "source": "CEAS_08",
+      "stratum": "legitimate/CEAS_08"
+    },
+    {
+      "email_id": "787077bfae4b4670c62123eda1225df8130e78e102f99fff3c55f5779093350d",
+      "label": "legitimate",
+      "source": "CEAS_08",
+      "stratum": "legitimate/CEAS_08"
+    },
+    {
+      "email_id": "2dbe8d115096119397bfffea5986099cef90ee2ea266c412658ab9bfaaf87bb2",
+      "label": "legitimate",
+      "source": "CEAS_08",
+      "stratum": "legitimate/CEAS_08"
+    },
+    {
+      "email_id": "8c7ab8eb6030ed03918851e2afff55221f01aa7155bc0909c7549b8a26d050eb",
+      "label": "legitimate",
+      "source": "CEAS_08",
+      "stratum": "legitimate/CEAS_08"
+    },
+    {
+      "email_id": "3b3c0c43b8dc248d6e690d9f8956f095936aa0c380f12641c45a100434939fa3",
+      "label": "legitimate",
+      "source": "CEAS_08",
+      "stratum": "legitimate/CEAS_08"
+    },
+    {
+      "email_id": "84d8fea3eff51d2e1ecbbc34de8dbec66f0bb7ff62b504ac1d34df209a6b1af9",
+      "label": "legitimate",
+      "source": "Enron",
+      "stratum": "legitimate/Enron"
+    },
+    {
+      "email_id": "8647f5855b36e7e13b7bcd2e0baf161b7f765dea35f2fa4e82612a7b6a21c602",
+      "label": "legitimate",
+      "source": "Enron",
+      "stratum": "legitimate/Enron"
+    },
+    {
+      "email_id": "a7927845431d994e043eadacb3ad2df69c9741e9c498f0144541d2e02ccbd9b4",
+      "label": "legitimate",
+      "source": "Enron",
+      "stratum": "legitimate/Enron"
+    },
+    {
+      "email_id": "5808e501170eb5f56ca8f9322c4563fd0b66c723c754e0a9f44118b801c50ef9",
+      "label": "legitimate",
+      "source": "Enron",
+      "stratum": "legitimate/Enron"
+    },
+    {
+      "email_id": "4ebcea26b5ed93624bc0618193950d0e719d474c182a9a4d5fabf306fd48baf2",
+      "label": "legitimate",
+      "source": "Enron",
+      "stratum": "legitimate/Enron"
+    },
+    {
+      "email_id": "4e42e498e83a4832f3931cdf2b2f588e126f7eaa9c8aca2f2c035f7a9f75e905",
+      "label": "legitimate",
+      "source": "Ling",
+      "stratum": "legitimate/Ling"
+    },
+    {
+      "email_id": "926cb8f20492348f7bb83cfc9ce4780b3b136c377d7ea91f5fe86ebcf2d2a1bd",
+      "label": "legitimate",
+      "source": "Ling",
+      "stratum": "legitimate/Ling"
+    },
+    {
+      "email_id": "6de6edaf7a91b87fd6c53fe14a1516a2676eae74bf30d08668b049142fdcd6fe",
+      "label": "legitimate",
+      "source": "Ling",
+      "stratum": "legitimate/Ling"
+    },
+    {
+      "email_id": "24736affa7c81c2b9c80877a29a1b1dc52caca296b1fd46ba61f02bd11686e17",
+      "label": "legitimate",
+      "source": "Ling",
+      "stratum": "legitimate/Ling"
+    },
+    {
+      "email_id": "50ff075bef5659e16aa80975acb82c6e0d941b77866a2c246dc3f2b4512dd1e3",
+      "label": "legitimate",
+      "source": "Ling",
+      "stratum": "legitimate/Ling"
+    },
+    {
+      "email_id": "bfdfa5805b913eafb5a3a53794861fae9f24cbb4593f4a1a2ab27a48041204a1",
+      "label": "legitimate",
+      "source": "SpamAssasin",
+      "stratum": "legitimate/SpamAssasin"
+    },
+    {
+      "email_id": "cf200b471214c81d1f4994388897ab4807766e63a2a6593f367d876b09c173a4",
+      "label": "legitimate",
+      "source": "SpamAssasin",
+      "stratum": "legitimate/SpamAssasin"
+    },
+    {
+      "email_id": "d8e5226c9d58b1fc0cc97830df9408345dac607401afcd9d20e177f37b30abf6",
+      "label": "legitimate",
+      "source": "SpamAssasin",
+      "stratum": "legitimate/SpamAssasin"
+    },
+    {
+      "email_id": "826c7bba3a13dca53fb360ad3ffea27c69f84655f5963ebfc85e30f0147811cf",
+      "label": "legitimate",
+      "source": "SpamAssasin",
+      "stratum": "legitimate/SpamAssasin"
+    },
+    {
+      "email_id": "1177750f4abb7995173d9fc506d41b99084661877b0b807c21e314c220a233ba",
+      "label": "legitimate",
+      "source": "SpamAssasin",
+      "stratum": "legitimate/SpamAssasin"
+    },
+    {
+      "email_id": "06bb2aa1046e50d5a74d95d662882e02ed274c720a4eaadca6a4b097e03fbdaf",
+      "label": "spam",
+      "source": "CEAS_08",
+      "stratum": "spam/CEAS_08"
+    },
+    {
+      "email_id": "70d5b3a35603d79c305312d8b51365af18867579823d6b501854bb13b77f9fdb",
+      "label": "spam",
+      "source": "CEAS_08",
+      "stratum": "spam/CEAS_08"
+    },
+    {
+      "email_id": "d8a8fe440c05c011c517503dc3f9c26bb986a19b2d7732e7e9761f82c42df5b2",
+      "label": "spam",
+      "source": "CEAS_08",
+      "stratum": "spam/CEAS_08"
+    },
+    {
+      "email_id": "499b3dfbe0c77249db9fe46577f2b54a22ac719a0d100a488c196ff5dbfcdbcc",
+      "label": "spam",
+      "source": "CEAS_08",
+      "stratum": "spam/CEAS_08"
+    },
+    {
+      "email_id": "83d729b7965bba267b2d349907cb1fadab33554a0ebc4178b47380e8022839cf",
+      "label": "spam",
+      "source": "CEAS_08",
+      "stratum": "spam/CEAS_08"
+    },
+    {
+      "email_id": "850bdbec85b34de9c18454fe9a79f1812d5727a5c9e8cb99e94f5124be4b3b5a",
+      "label": "spam",
+      "source": "Enron",
+      "stratum": "spam/Enron"
+    },
+    {
+      "email_id": "6ac656630a1c11a3beb5cc48fab98c48430c8a700fca515980d62de7faba6866",
+      "label": "spam",
+      "source": "Enron",
+      "stratum": "spam/Enron"
+    },
+    {
+      "email_id": "cc2c0fe15e8d5396dfa2f2b8fdc90a6242c6bfe4d2d9880048d2c2f5e997d0bf",
+      "label": "spam",
+      "source": "Enron",
+      "stratum": "spam/Enron"
+    },
+    {
+      "email_id": "2ef78b85b2009323a07d0fb8b7ed8675c52e998ed2f92d955266e2dd3f90efae",
+      "label": "spam",
+      "source": "Enron",
+      "stratum": "spam/Enron"
+    },
+    {
+      "email_id": "4a826b716d454967588024bab1f4a417a514211937a1387ca3f0cd98db1aa8b7",
+      "label": "spam",
+      "source": "Enron",
+      "stratum": "spam/Enron"
+    },
+    {
+      "email_id": "902fddb79b616ca5572e74210698b3791d29fcfa7a262f7e9ee70163ed8e7e44",
+      "label": "spam",
+      "source": "Ling",
+      "stratum": "spam/Ling"
+    },
+    {
+      "email_id": "0df11a2c9835f099ce2f04fa20173afee642b45f7655a0ef48b20ea76b198c4b",
+      "label": "spam",
+      "source": "Ling",
+      "stratum": "spam/Ling"
+    },
+    {
+      "email_id": "91b174c30a5aac1c02b5887957520d3c5c71ac9ebe41c74f7625043d80c29c3c",
+      "label": "spam",
+      "source": "Ling",
+      "stratum": "spam/Ling"
+    },
+    {
+      "email_id": "a0332eee8d3c6958b323c1a70db6233d2646774a09684d709f4197f0845e8281",
+      "label": "spam",
+      "source": "Ling",
+      "stratum": "spam/Ling"
+    },
+    {
+      "email_id": "0765567430c223ba05cf9b7bf17a7766070c4f72bc4379ea3f93a990684abaa2",
+      "label": "spam",
+      "source": "Ling",
+      "stratum": "spam/Ling"
+    },
+    {
+      "email_id": "635229c36074a8ab930623907d2d62ee8d6a1619a1fb5973ccaf2b7fb5658aac",
+      "label": "spam",
+      "source": "Nazario",
+      "stratum": "spam/Nazario"
+    },
+    {
+      "email_id": "d0e56d68801fb8f9f02f008240d7cabd6935a5eeb35c3f1eab469a0df542bd34",
+      "label": "spam",
+      "source": "Nazario",
+      "stratum": "spam/Nazario"
+    },
+    {
+      "email_id": "09517c5bf8389d46f8866d77c75117233d4662fb71f8864f33ea0590e5ed9d26",
+      "label": "spam",
+      "source": "Nazario",
+      "stratum": "spam/Nazario"
+    },
+    {
+      "email_id": "a64f3eb05e565290972939fbc08f010b0779b8a3978706a4ed3d6c8a95a14cf9",
+      "label": "spam",
+      "source": "Nazario",
+      "stratum": "spam/Nazario"
+    },
+    {
+      "email_id": "52f3768c768443a44bdc709cca3e3e3700f547e9820dda86e31eaff5baf60f83",
+      "label": "spam",
+      "source": "Nazario",
+      "stratum": "spam/Nazario"
+    },
+    {
+      "email_id": "2fe16c417f85407160a4466eaed85d08c95b59561deac3fe4b3f83287ee4a37d",
+      "label": "spam",
+      "source": "Nigerian_Fraud",
+      "stratum": "spam/Nigerian_Fraud"
+    },
+    {
+      "email_id": "4837a1cfd20540aa7e6fa0e2ffdfc137570902130655b993930bab367ec764cd",
+      "label": "spam",
+      "source": "Nigerian_Fraud",
+      "stratum": "spam/Nigerian_Fraud"
+    },
+    {
+      "email_id": "7e1990d74c4d001a8b10d2852f0a6962c345a29b76c849ed16e8457c0a89d5d7",
+      "label": "spam",
+      "source": "Nigerian_Fraud",
+      "stratum": "spam/Nigerian_Fraud"
+    },
+    {
+      "email_id": "975c975212867ade18eb11a0e15d03ed9e8fafc4d55a214311b2843fe14d7226",
+      "label": "spam",
+      "source": "Nigerian_Fraud",
+      "stratum": "spam/Nigerian_Fraud"
+    },
+    {
+      "email_id": "e198d1103e56ee975a2c228517e185b9c8e21561cb830e77779a91cd4965fa52",
+      "label": "spam",
+      "source": "Nigerian_Fraud",
+      "stratum": "spam/Nigerian_Fraud"
+    },
+    {
+      "email_id": "c8e76d0d282da0141091bc139bd5be9233f7673db73cfd93bbf66c079219dfd3",
+      "label": "spam",
+      "source": "SpamAssasin",
+      "stratum": "spam/SpamAssasin"
+    },
+    {
+      "email_id": "2b64b2011457f4c1d3f2a9eaee42a7085b81318cccdce1f78ef4abd0f376082f",
+      "label": "spam",
+      "source": "SpamAssasin",
+      "stratum": "spam/SpamAssasin"
+    },
+    {
+      "email_id": "8c65248087f361371713788ac578ea670a2961e36351f371dc3c82874f94c569",
+      "label": "spam",
+      "source": "SpamAssasin",
+      "stratum": "spam/SpamAssasin"
+    },
+    {
+      "email_id": "15319ab8b50e1ab772c1c65262a9afc742c3f0e0f9081c21fe55cfa547de5740",
+      "label": "spam",
+      "source": "SpamAssasin",
+      "stratum": "spam/SpamAssasin"
+    },
+    {
+      "email_id": "c240510e164f72bc65731f3c8c621e00ad09323571869a048e0aa786994e31e7",
+      "label": "spam",
+      "source": "SpamAssasin",
+      "stratum": "spam/SpamAssasin"
+    }
+  ],
+  "reserves": {
+    "legitimate/CEAS_08": [
+      "0bb65a9476eb38f81729fa1a6388c02bd76198e409cbe67692f541668ffb62e5",
+      "2fe7a4f4a84fafb2a584c468c0688d0e1e7e3c4673a3d727ddd938f3881a2f02",
+      "37e8e12c6b1fff8ddaad6a281a4a2f1132c43c06a6f62274bf7698e67d18172a"
+    ],
+    "legitimate/Enron": [
+      "82ad9725d9a9468790a0629cabc42efdcb69c2f012900e7e7034bd80bae27b77",
+      "e8de846bf23f29e3ae3bea8f12316e0fe35d39719d8e742142ac53f7e95f23b4",
+      "b00fe53c365532edca9092894e4d7ca5f0e8b419d761501829fc6a564ef36bdd"
+    ],
+    "legitimate/Ling": [
+      "f7f092b816a4b838d22f780099eca26368747f86c5d4c16cfb5eb550980d5819",
+      "d121b1a3472e09a509d56289370b1d0e9954accfa9b070a255f6f7254a5ebd3c",
+      "e305e4fd349c5c821ee99e16cbd9701d5772aa2d798c5f033641b5439834bc91"
+    ],
+    "legitimate/SpamAssasin": [
+      "d4cb059f3ab95269493fe2eb66b406bf13b956e361852c647d3bb414173d90f9",
+      "cb8068999ab6728e698d6f8658b670d09271e5a7aa75563f7672a3e3bcd18fdc",
+      "41d43d3228444805a52db3785844fea00a1709293fd50a81919cbaf6209843d8"
+    ],
+    "spam/CEAS_08": [
+      "fb7f7c784588fbe479e4e9941fd9fca299c71f739fb62f8a17b58a87bcbad6ee",
+      "7d389c1db0eeb3d79c5689e51c5019198b35f41e0723d9a76e0bef91e014bc2f",
+      "8a3f6693d5002184efbe36bc9e2f5cd1d908c8754410b9b4e4e14279ef5c2507"
+    ],
+    "spam/Enron": [
+      "b44a25cccf34097e4627c2d25a8d5da73ad7b6c428c40c68b00dfaa458c879fc",
+      "c221f4130bb092360f6751bb5b6f9ad3e24b6ab227580af107e4a32744626e0e",
+      "886e87824cfc019b90110cd28a1856724e1b0bd37108f47d9152dd208adcd6de"
+    ],
+    "spam/Ling": [
+      "26321675c4867f69cf1c9548d6afa8e2d40f20573c69aba76429f11ebb63e959",
+      "4562cb59bcd8b3d5c2ef4e7478d58ac06d2ed9db5c832460164a08cf55d46f6f",
+      "3c9a9aeb5a3a834a9cbe3dde2199c09968ab7c0073b37fe25742eea5dbc4ae00"
+    ],
+    "spam/Nazario": [
+      "b0c2aa0cc10cb70b70815d41d4cbed4fc445111f446f9038b98e86d7467c66d4",
+      "4e8eb1678952eb39903e919fdc22e8277b949e89c3771472ae7fcb68f67c1223",
+      "6f14b4d57ced20b6effa75712a11fe473a79ff1d94a1c38c3a22da3756a73d04"
+    ],
+    "spam/Nigerian_Fraud": [
+      "e1559313651c95fc0096338e2e326f40c06bd13b3d297f867c7132e8978bf4b2",
+      "e32cc4d52d470f34730ecb83470c3d2299b23b3b408846867ab2f98c4965692f",
+      "1e24097eb75b13f95915268d382f5cdb07830fd131cdd8e3fe6d1df8681fa9da"
+    ],
+    "spam/SpamAssasin": [
+      "7633793ab60ba4d156aa8e2280fe527a182c4f92b3f25ca639b288dd74b7cd4a",
+      "e22e460bbcaeb0fda9fc48e4f0e5a4ce358fd820016ccf9cff55c0dfb22ea5ac",
+      "7a3123b56fe21028b49892ce3bb98fbecefc9d957efe5a84a32b416f6dede7ea"
+    ]
+  }
+}

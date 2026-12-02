@@ -67,27 +67,26 @@ Report **classification performance** and **investigation/explanation quality** 
 
 ### 6.2 Does the investigation agent help classification? (experiment, not a claim)
 
-On the routed emails in the **agent test set** (AGENTS.md §8.1, true labels known):
+On the routed emails in the **agent test set** (the AG-8 test-split sample; the true labels are the dataset labels, so no gold set is needed):
 - Compare the ML label accuracy vs the `agent_assessment` accuracy on (a) all routed emails and (b) the low-confidence bucket only.
 - Evaluate one simple combination rule chosen on the **dev** set beforehand (e.g. "if ML says legitimate with confidence < T and the agent says spam → spam"). Report the result on test with a confidence interval (bootstrap).
 - Conclude only what the numbers support. If the gain is not significant, say so. A label override would only be added to the product after a team decision based on this result.
 
-### 6.3 B vs C (does the explanation add value?)
+### 6.3 B vs C: dropped (PRD D-21)
 
-The same 50 test emails are shown to raters in two forms: (B) a rendered investigation JSON (tactics, evidence, risk), and (C) the explanation plus the evidence.
-Rate usefulness (1–5) and "could you justify the decision to a colleague?" (yes/no). Randomise the order and blind the condition.
+No rater study. Whether the explanation adds value over the raw investigation is not measured.
 
 ### 6.4 Metrics summary
 
 | Area | Metrics |
 |---|---|
 | Classification (A) | P/R/F1 per class, macro-F1, accuracy, ROC-AUC, 2×2 confusion matrix, FP/FN counts, FPR, FNR (overall and by source corpus), spam recall @1 % FPR, latency p50/p95 |
-| Investigation (B) | tactic P/R/F1, risk agreement (κ), `likely_phishing` P/R, grounding rate, evidence correctness, hallucination rate, injection robustness |
-| Explanation (C) | relevance, usefulness, faithfulness (unsupported claims), length |
+| Investigation (B) | grounding rate, evidence correctness, hallucination rate, injection robustness. Tactic P/R/F1, risk κ and `likely_phishing` P/R are not measured: there is no gold set (PRD D-20) |
+| Explanation (C) | faithfulness (evidence-id and quote checks), length, failure rate. Relevance and usefulness are not measured (PRD D-21) |
 | Operational | % routed, agent latency p50/p95, cost per routed email, projected cost per 1k emails, failure rate |
 
 ### 6.5 Reporting rules
 
 - Every reported number links to its source file (`artifacts/metrics/*.json`, `agents/eval/results/*.json`) and the run config.
 - Report the test-set numbers once per final candidate. Development numbers are labelled "validation".
-- Report the known limitations: corpus leakage (ML.md §2.3), gold-set size, rater count.
+- Report the known limitations: corpus leakage (ML.md §2.3), no human gold set so agent accuracy is not measured (PRD D-20), no rater study for explanations (PRD D-21).

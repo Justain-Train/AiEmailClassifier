@@ -4,7 +4,7 @@ name = "ml"
 version = "0.1.0"
 description = "Data, features, training, evaluation and inference (Dev 1)"
 requires-python = ">=3.12"
-dependencies = ["contracts"]
+dependencies = ["contracts", "numpy>=2.0", "pandas>=2.2", "pyarrow>=17"]
 
 [tool.uv.sources]
 contracts = { workspace = true }

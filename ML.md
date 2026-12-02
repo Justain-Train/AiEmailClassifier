@@ -7,7 +7,7 @@ Everything else in this workstream is internal and can change without coordinati
 
 ## 1. Principles
 
-- The **test split is locked.** It is read only by `scripts/final_test.py`, run once per final candidate. Each run is logged in `artifacts/metrics/test_access_log.jsonl`.
+- The **test split is locked.** It is read only by `scripts/final_test.py`, run once per final candidate. Each run is logged in `artifacts/metrics/test_access_log.jsonl`. One exception (PRD D-17): `agents/eval/sample_gold.py --allow-test` selects the agent-test gold emails, and logs each run to the same file.
 - Every number in a report or in the dashboard comes from a script run whose config, seed, data hash and git SHA are recorded. No hand-typed metrics.
 - Simple first: get LR+TF-IDF end to end (including `predict()` and a metrics file) before anything else.
 
@@ -27,6 +27,12 @@ Our current understanding, which **must be checked** before anything is built on
 ML-0 produces `ml/notebooks/00_inspection.ipynb` plus a short `ml/reports/dataset_report.md` covering: row counts per source × label,
 column availability per source, null rates, duplicate rates (exact and normalised), length distributions,
 and the per-source composition of each label.
+
+**Verified (ML-0, `ml/reports/dataset_report.md`):** the combined file is the union of the six source files, and
+its text is preprocessed (lowercased, no punctuation, no source column). **ML-1 therefore builds from the six
+per-source files**, loaded with `ml.data.raw.load_all_sources`. Enron and Ling have only `subject, body, label`, and
+`urls` is a 0/1 flag. Two URL caveats for §4.2: Enron/Ling URLs are tokenised (`http : / / www . x . com`), and
+most Nazario bodies no longer contain the links their `urls` flag reports.
 
 ### 2.2 Label strategy (PRD D-1, accepted)
 
@@ -54,6 +60,19 @@ When a corpus is mostly one class, the classifier can separate the classes by co
 - **Dedup before splitting**: exact duplicates on `sha256(normalised subject + body)`. Rows with conflicting labels for the same hash are dropped and counted.
 - Split 70 / 15 / 15, stratified by `label × source`, seed 42. Split validation into `val_cal` (calibration) and `val_sel` (model/threshold selection), 50/50 stratified.
 - Write `data/splits/v1.json` = `{row_hash: "train"|"val_cal"|"val_sel"|"test"}` and commit it. Everyone uses this file.
+
+**Implementation (ML-1, `uv run python -m ml.scripts.prepare_data`):**
+- Cleaning lives in `ml/src/ml/data/clean.py`; dedup and splitting live in `ml/src/ml/data/splits.py`.
+- `row_hash` = SHA-256 of the cleaned subject + `\n` + cleaned body, **casefolded**. Emails that differ only in case or whitespace are therefore duplicates and cannot land in two splits. The stored text keeps its case.
+- When the same email appears more than once, the first occurrence is kept (file order: CEAS_08, Enron, Ling, Nazario, Nigerian_Fraud, SpamAssasin).
+- Within each label × source stratum, hashes are sorted and then shuffled with seed 42, so the split does not depend on input order.
+- `data/processed/emails_v1.parquet` (gitignored) has one row per `row_hash`. It holds the original `subject`/`body` (for the agents and the gold set), `subject_clean`/`body_clean`, `source`, `label`, `sender`, `receiver`, `date` and `urls_flag`. It has no split column: read splits with `ml.data.splits.load_split()`, which raises on `"test"` unless `allow_test=True` (only `final_test` may pass that).
+- `data/splits/v1.manifest.json` (committed) records:
+  - `split_sha256` (→ `ModelInfo.split_sha256`)
+  - `data_sha256`, a content hash of the sorted `(row_hash, source, label)` rows (→ `ModelInfo.data_sha256`)
+  - the raw CSV hashes, seed, fractions, `cleaning_version`, the dedup report and the counts per split × source × label.
+- The split is frozen: if the result would differ from the existing `v1.json`, the script stops unless `--force` is given. Any change to the cleaning that alters hashes needs a new split version, agreed by the team.
+- No length cap is applied here. Long bodies (up to 4.6 M characters) are capped where they are used (vectoriser, DistilBERT `max_len`, prompt builder).
 
 ## 4. Features (`ml/src/ml/features/`)
 
@@ -139,6 +158,7 @@ artifacts/models/CURRENT -> <model_version>   # symlink; the served model
 ## 12. Commands (to be created)
 
 ```
+uv run python -m ml.scripts.inspect_data          # ML-0: MANIFEST.json + dataset report
 uv run python -m ml.scripts.prepare_data          # raw → processed + splits/v1.json
 uv run python -m ml.scripts.train --config ml/configs/lr_text.yaml
 uv run python -m ml.scripts.run_experiments --suite comparison|training_size
