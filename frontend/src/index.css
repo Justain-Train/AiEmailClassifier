@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* Dark "console" theme. affectUI components read these --aui-* tokens (PRD D-19, DASHBOARD.md §1). */
+:root.dark {
+  color-scheme: dark;
+  --bg: #08080b;
+  --panel: #0f0f14;
+  --panel-2: #14141b;
+  --line: #1e1e27;
+  --line-strong: #2a2a36;
+  --text: #ededf2;
+  --text-2: #a1a1b0;
+  --text-3: #6b6b7b;
+  --accent: #8b7cf6;
+  --accent-2: #b7adff;
+  --accent-soft: rgb(139 124 246 / 0.14);
+  --legit: #8a8a99;
+  --spam: #8b7cf6;
+
+  --aui-font:
+    "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aui-ink: var(--text);
+  --aui-muted: var(--text-2);
+  --aui-placeholder: var(--text-3);
+  --aui-surface: var(--panel-2);
+  --aui-subtle: #1b1b24;
+  --aui-border: var(--line);
+  --aui-border-strong: var(--line-strong);
+  --aui-focus: var(--accent);
+  --aui-blue: var(--accent);
+  --aui-info: var(--accent-2);
+  --aui-info-soft: var(--accent-soft);
+  --aui-success: #6fd39a;
+  --aui-success-soft: rgb(111 211 154 / 0.12);
+  --aui-warning: #f5b462;
+  --aui-warning-soft: rgb(245 180 98 / 0.12);
+  --aui-danger: #ff8a7a;
+  --aui-danger-soft: rgb(255 138 122 / 0.12);
+  --aui-red: #ff8a7a;
+  --aui-radius: 10px;
+  --aui-radius-sm: 7px;
+  --aui-radius-lg: 14px;
+  --aui-shadow-card: 0 0 0 1px var(--line);
+  --aui-shadow-popover: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line-strong);
+  --aui-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Motion (emil-design-eng): strong ease-out, short durations. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--aui-font);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--aui-font);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 0;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pressable feedback: instant, subtle, transform-only. */
+.pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .row-hover:hover {
+    background: rgb(255 255 255 / 0.025);
+  }
+}
+
+/* One-time entrance for the first paint of a page section (never on polling refreshes). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.enter {
+  animation: rise 280ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter {
+    animation: none;
+  }
+  .pressable:active {
+    transform: none;
+  }
+}
+
+/* Email bodies are untrusted: shown as plain text only (DASHBOARD.md §3.3). */
+.email-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* affectUI overrides via its own CSS variables (files in components/ui stay untouched). */
+/* Flat panels like the reference console: no tray ring around the card surface. */
+.dark .ui-crd.flat {
+  --ui-crd-tray: transparent;
+  --ui-crd-surface: var(--panel);
+  padding: 0;
+}
+/* Primary buttons use the violet accent instead of the inverted light gradient. */
+.dark .ui-button[data-variant="primary"] {
+  --ui-btn-on-ink: #ffffff;
+  --ui-btn-dark-top: #9a8cf8;
+  --ui-btn-dark-bottom: #7b6bf0;
+  --ui-btn-dark-hover-top: #a79bfa;
+  --ui-btn-dark-hover-bottom: #8676f3;
+  --ui-btn-edge-top: #bdb3ff;
+  --ui-btn-edge-mid: #8b7cf6;
+  --ui-btn-edge-bottom: #5b4bd0;
+  --ui-btn-ring: rgb(0 0 0 / 0.6);
+}
+
+/* Clickable stat cards: a firmer edge and a nudged arrow on hover (pointer devices only). */
+.stat-link__arrow {
+  opacity: 0.45;
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stat-link:hover .ui-crd__card {
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+  .stat-link:hover .stat-link__arrow {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+}
