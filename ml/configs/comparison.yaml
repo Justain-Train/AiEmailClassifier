@@ -1,0 +1,47 @@
+# ML-5: classical model comparison (ML.md §5, §7.1) on the ML-4 stripped text input.
+# Run: uv run python -m ml.scripts.run_experiments --suite comparison
+# Grids are scored on val_sel by spam recall at FPR <= 1 % (PRD D-3); at most 12 configs each.
+base: lr_text_stripped.yaml      # tfidf settings (incl. strip_artefacts), seed, calibration, routing
+version_tag: ml5
+experiments:
+  - family: logreg
+    feature_set: text
+    grid: {C: [0.1, 0.3, 1.0, 3.0, 10.0]}
+    fixed: {max_iter: 2000}
+  - family: logreg
+    feature_set: combined
+    grid: {C: [0.1, 0.3, 1.0, 3.0, 10.0]}
+    fixed: {max_iter: 2000}
+  - family: mnb
+    feature_set: text
+    grid: {alpha: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0]}
+  - family: random_forest
+    feature_set: metadata
+    grid: {max_depth: [10, 20, null], min_samples_leaf: [1, 5]}
+    fixed: {n_estimators: 300}
+  - family: random_forest
+    feature_set: combined
+    svd_components: 300
+    grid: {max_depth: [20, null], min_samples_leaf: [1, 5]}
+    fixed: {n_estimators: 200}
+
+  # Step 4: same families, hyperparameters chosen by leave-one-source-out CV on the train split
+  # (pooled macro-F1 on each held-out dataset) instead of val_sel, to favour settings that
+  # transfer to unseen datasets. The held-out evaluation on val_sel stays free of selection bias.
+  - family: logreg
+    feature_set: text
+    tag: scv
+    selection: source_cv
+    grid: {C: [0.03, 0.1, 0.3, 1.0, 3.0, 10.0], tfidf.min_df: [3, 20]}
+    fixed: {max_iter: 2000}
+  - family: logreg
+    feature_set: combined
+    tag: scv
+    selection: source_cv
+    grid: {C: [0.03, 0.1, 0.3, 1.0, 3.0, 10.0]}
+    fixed: {max_iter: 2000}
+  - family: mnb
+    feature_set: text
+    tag: scv
+    selection: source_cv
+    grid: {alpha: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0], tfidf.min_df: [3, 20]}

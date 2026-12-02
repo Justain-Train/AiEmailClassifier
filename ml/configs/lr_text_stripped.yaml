@@ -1,0 +1,21 @@
+# ML-4: the ML-3 baseline with corpus fingerprints stripped from the model input.
+# Official run: uv run python -m ml.scripts.train --config ml/configs/lr_text_stripped.yaml
+name: lr_text_stripped
+family: logreg
+feature_set: text
+seed: 42
+train_fraction: 1.0
+tfidf:
+  ngram_min: 1
+  ngram_max: 2
+  min_df: 3
+  max_features: 200000
+  sublinear_tf: true
+  max_chars: 20000
+  strip_artefacts: true   # ML-4: remove corpus fingerprints (ml.data.clean.strip_artefacts)
+model:
+  C: 1.0          # the C grid is ML-5; 1.0 is sklearn's default
+  max_iter: 2000
+calibration_method: sigmoid   # fitted on val_cal
+max_spam_skip_rate: 0.005     # T_legit target (ML.md §7.3; proposed, confirm routing rate)
+version_tag: strip1

@@ -13,7 +13,7 @@ from app.deps import build_orchestrator, build_predictor
 from app.middleware import configure_logging, install_error_handlers, install_middleware
 from app.ports import Orchestrator, Predictor
 from app.services.analysis_service import AnalysisService
-from app.settings import Settings, get_settings
+from app.settings import Settings, get_settings, load_env_file
 
 API_PREFIX = "/api/v1"
 log = logging.getLogger("app")
@@ -53,5 +53,9 @@ def create_app(
 
 
 def app_factory() -> FastAPI:
-    """Entry point: `uvicorn app.main:app_factory --factory`."""
-    return create_app()
+    """Entry point: `uvicorn app.main:app_factory --factory`. Tests call `create_app` instead."""
+    loaded = load_env_file()
+    app = create_app()
+    if loaded:
+        log.info("loaded env file", extra={"path": loaded})
+    return app

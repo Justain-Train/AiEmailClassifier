@@ -14,6 +14,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "alembic>=1.14",
     "beautifulsoup4>=4.12",
+    "python-dotenv>=1.0",
 ]
 
 [dependency-groups]
