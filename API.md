@@ -125,3 +125,23 @@ them with `MockPredictor` / `FakeLLMClient`.
 
 JSON logs with `request_id`, `email_id`, route, status code and latency. Never log email bodies or API keys.
 Agent runs log the prompt_version, tokens, cost and latency.
+
+## 7. Implementation notes (BE-2/BE-3/BE-5)
+
+- Run locally: `docker compose up -d db`, `cd backend && uv run alembic upgrade head`, then
+  `USE_MOCK_PREDICTOR=true USE_FAKE_LLM=true uv run uvicorn app.main:app_factory --factory --reload`.
+- `routed_to_agents_pct` and `agent_failure_pct` are percentages (0–100). `agent_failure_pct` = routed emails
+  whose status is `agent_failed` / routed emails. `avg_agent_latency_ms` is the mean latency of a single agent
+  run. Empty DB → percentages are `0.0`, `avg_agent_latency_ms` is `null`.
+- `AgentSection.meta` is the **latest** run of that agent (any status, so failures show `meta.error`);
+  `AgentSection.result` is the output of the latest **successful** run.
+- `POST /emails/{id}/investigate` marks the latest classification's routing as `manual` / `run_agents=true`
+  (the classification itself is not re-run). It returns `409` if agents are running or the email was never classified.
+- `POST /emails/{id}/explain` returns `409` if there is no successful investigation to explain.
+- `GET /metrics`: a file that is not valid JSON, or not a JSON object, is returned as `null` and logged.
+- Bodies without `Content-Length` (chunked) are buffered up to `MAX_EMAIL_BYTES`, then rejected with `413`.
+- Startup recovery re-runs agents for emails in `investigating`/`explaining` with `updated_at` older than
+  `STUCK_AFTER_MINUTES` (default 10).
+- **Pending request to Dev 2:** `Orchestrator.explain(prediction, investigation) -> AgentOutcome` (re-run only the
+  explanation). Until AG-2 lands, `backend/app/stubs.py` provides temporary stand-ins for `MockPredictor` and the
+  fake-LLM orchestrator; `deps.py` switches to the real packages automatically once they are importable.
