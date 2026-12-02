@@ -19,6 +19,7 @@ dev = [
     { name = "agents", editable = "agents" },
     { name = "backend", editable = "backend" },
     { name = "contracts", editable = "contracts" },
+    { name = "httpx", specifier = ">=0.28" },
     { name = "ml", editable = "ml" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pre-commit", specifier = ">=4.0" },
