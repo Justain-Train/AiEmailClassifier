@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "is_placeholder": false,
+  "generated_at": "2026-12-02T21:43:30.296528+00:00",
+  "git_sha": "a7afafae1e70e52c4664d51300d7d29377b9ba4f-dirty",
+  "split": "validation",
+  "data_sha256": "7adf876b5b5b601f29b42b98507f9692dc17c3d40fd30e88d6a1180f4208f657",
+  "split_sha256": "290cb1eddc7ef694c62c543763fa7c911434fccbb93b77f7a9cc52797a4b6b52",
+  "coefficients": [
+    {
+      "model_version": "logreg-text-20261202-c8510ff-ml5-scv",
+      "family": "logreg",
+      "feature_set": "text",
+      "spam": [
+        {
+          "name": "token:your",
+          "display": "your",
+          "group": "text",
+          "weight": 11.178252491104148
+        },
+        {
+          "name": "token:you",
+          "display": "you",
+          "group": "text",
+          "weight": 6.016458155931435
+        },
+        {
+          "name": "token:love",
+          "display": "love",
+          "group": "text",
+          "weight": 5.852276240994459
+        },
+        {
+          "name": "token:our",
+          "display": "our",
+          "group": "text",
+          "weight": 5.6036935129472205
+        },
+        {
+          "name": "token:here",
+          "display": "here",
+          "group": "text",
+          "weight": 4.800414022427248
+        },
+        {
+          "name": "token:money",
+          "display": "money",
+          "group": "text",
+          "weight": 4.5468168173696215
+        },
+        {
+          "name": "token:account",
+          "display": "account",
+          "group": "text",
+          "weight": 4.496277391215762
+        },
+        {
+          "name": "token:life",
+          "display": "life",
+          "group": "text",
+          "weight": 4.437848819318921
+        },
+        {
+          "name": "token:watches",
+          "display": "watches",
+          "group": "text",
+          "weight": 4.148005345967942
+        },
+        {
+          "name": "token:her",
+          "display": "her",
+          "group": "text",
+          "weight": 4.016883070048718
+        },
+        {
+          "name": "token:men",
+          "display": "men",
+          "group": "text",
+          "weight": 3.9591437413683526
+        },
+        {
+          "name": "token:zzurl",
+          "display": "[link]",
+          "group": "text",
+          "weight": 3.461935471573201
+        },
+        {
+          "name": "token:your account",
+          "display": "your account",
+          "group": "text",
+          "weight": 3.3967485572192184
+        },
+        {
+          "name": "token:man",
+          "display": "man",
+          "group": "text",
+          "weight": 3.334969335856762
+        },
+        {
+          "name": "token:watch",
+          "display": "watch",
+          "group": "text",
+          "weight": 3.302486448396566
+        },
+        {
+          "name": "token:replica",
+          "display": "replica",
+          "group": "text",
+          "weight": 3.2125032916194414
+        },
+        {
+          "name": "token:viagra",
+          "display": "viagra",
+          "group": "text",
+          "weight": 3.1776391274107936
+        },
+        {
+          "name": "token:for you",
+          "display": "for you",
+          "group": "text",
+          "weight": 3.1458300398000287
+        },
+        {
+          "name": "token:click",
+          "display": "click",
+          "group": "text",
+          "weight": 3.1371222362261815
+        },
+        {
+          "name": "token:health",
+          "display": "health",
+          "group": "text",
+          "weight": 3.104083620035076
+        },
+        {
+          "name": "token:remove",
+          "display": "remove",
+          "group": "text",
+          "weight": 3.1000037341096163
+        },
+        {
+          "name": "token:sex",
+          "display": "sex",
+          "group": "text",
+          "weight": 3.0547248396488924
+        },
+        {
+          "name": "token:investment",
+          "display": "investment",
+          "group": "text",
+          "weight": 2.9323865000679463
+        },
+        {
+          "name": "token:bank",
+          "display": "bank",
+          "group": "text",
+          "weight": 2.9063900964746066
+        },
+        {
+          "name": "token:best",
+          "display": "best",
+          "group": "text",
+          "weight": 2.8847950054629714
+        },
+        {
+          "name": "token:quality",
+          "display": "quality",
+          "group": "text",
+          "weight": 2.8746173424442643
+        },
+        {
+          "name": "token:no",
+          "display": "no",
+          "group": "text",
+          "weight": 2.8648420156329766
+        },
+        {
+          "name": "token:you will",
+          "display": "you will",
+          "group": "text",
+          "weight": 2.8481784410540327
+        },
+        {
+          "name": "token:online",
+          "display": "online",
+          "group": "text",
+          "weight": 2.8444547458559364
+        },
+        {
+          "name": "token:phone mobile",
+          "display": "phone mobile",
+          "group": "text",
+          "weight": 2.823183267638527
+        }
+      ],
+      "legitimate": [
+        {
+          "name": "token:wrote",
+          "display": "wrote",
+          "group": "text",
+          "weight": -9.03517369535202
+        },
+        {
+          "name": "token:the",
+          "display": "the",
+          "group": "text",
+          "weight": -8.20273995189584
+        },
+        {
+          "name": "token:thanks",
+          "display": "thanks",
+          "group": "text",
+          "weight": -7.548907435786373
+        },
+        {
+          "name": "token:on",
+          "display": "on",
+          "group": "text",
+          "weight": -6.676876499215936
+        },
+        {
+          "name": "token:zzurl date",
+          "display": "[link] date",
+          "group": "text",
+          "weight": -6.5364867781575775
+        },
+        {
+          "name": "token:pm",
+          "display": "pm",
+          "group": "text",
+          "weight": -6.320393165744979
+        },
+        {
+          "name": "token:date",
+          "display": "date",
+          "group": "text",
+          "weight": -5.610623222579065
+        },
+        {
+          "name": "token:to",
+          "display": "to",
+          "group": "text",
+          "weight": -4.49567230369841
+        },
+        {
+          "name": "token:re",
+          "display": "re",
+          "group": "text",
+          "weight": -4.487551737089162
+        },
+        {
+          "name": "token:university",
+          "display": "university",
+          "group": "text",
+          "weight": -4.348935968864945
+        },
+        {
+          "name": "token:python",
+          "display": "python",
+          "group": "text",
+          "weight": -4.135519685228225
+        },
+        {
+          "name": "token:that",
+          "display": "that",
+          "group": "text",
+          "weight": -4.101466552102537
+        },
+        {
+          "name": "token:list",
+          "display": "list",
+          "group": "text",
+          "weight": -4.092428772933201
+        },
+        {
+          "name": "token:at",
+          "display": "at",
+          "group": "text",
+          "weight": -3.9772386917576092
+        },
+        {
+          "name": "token:attached",
+          "display": "attached",
+          "group": "text",
+          "weight": -3.8795264457878322
+        },
+        {
+          "name": "token:perl",
+          "display": "perl",
+          "group": "text",
+          "weight": -3.8579306593921388
+        },
+        {
+          "name": "token:subject",
+          "display": "subject",
+          "group": "text",
+          "weight": -3.6603735976095626
+        },
+        {
+          "name": "token:gas",
+          "display": "gas",
+          "group": "text",
+          "weight": -3.567207882179734
+        },
+        {
+          "name": "token:meeting",
+          "display": "meeting",
+          "group": "text",
+          "weight": -3.4840901939460744
+        },
+        {
+          "name": "token:hpl",
+          "display": "hpl",
+          "group": "text",
+          "weight": -3.4615082136101205
+        },
+        {
+          "name": "token:if",
+          "display": "if",
+          "group": "text",
+          "weight": -3.448693431275275
+        },
+        {
+          "name": "token:but",
+          "display": "but",
+          "group": "text",
+          "weight": -3.4411079515478358
+        },
+        {
+          "name": "token:for",
+          "display": "for",
+          "group": "text",
+          "weight": -3.437185847537355
+        },
+        {
+          "name": "token:doc",
+          "display": "doc",
+          "group": "text",
+          "weight": -3.353296899680332
+        },
+        {
+          "name": "token:am",
+          "display": "am",
+          "group": "text",
+          "weight": -3.3433553551829664
+        },
+        {
+          "name": "token:would",
+          "display": "would",
+          "group": "text",
+          "weight": -3.3183016461443313
+        },
+        {
+          "name": "token:please",
+          "display": "please",
+          "group": "text",
+          "weight": -3.2586669290469206
+        },
+        {
+          "name": "token:energy",
+          "display": "energy",
+          "group": "text",
+          "weight": -3.1597771809339226
+        },
+        {
+          "name": "token:conference",
+          "display": "conference",
+          "group": "text",
+          "weight": -3.1352335371169486
+        },
+        {
+          "name": "token:group",
+          "display": "group",
+          "group": "text",
+          "weight": -3.1117319667556202
+        }
+      ],
+      "n_features": 200000
+    },
+    {
+      "model_version": "logreg-combined-20261202-c8510ff-ml5-scv",
+      "family": "logreg",
+      "feature_set": "combined",
+      "spam": [
+        {
+          "name": "token:your",
+          "display": "your",
+          "group": "text",
+          "weight": 12.573018076466914
+        },
+        {
+          "name": "token:you",
+          "display": "you",
+          "group": "text",
+          "weight": 7.249709231329606
+        },
+        {
+          "name": "token:love",
+          "display": "love",
+          "group": "text",
+          "weight": 6.61696727323982
+        },
+        {
+          "name": "token:zzurl",
+          "display": "[link]",
+          "group": "text",
+          "weight": 6.551800852795359
+        },
+        {
+          "name": "token:our",
+          "display": "our",
+          "group": "text",
+          "weight": 6.28544830498432
+        },
+        {
+          "name": "token:life",
+          "display": "life",
+          "group": "text",
+          "weight": 5.710518848382677
+        },
+        {
+          "name": "token:account",
+          "display": "account",
+          "group": "text",
+          "weight": 5.472825044525911
+        },
+        {
+          "name": "token:here",
+          "display": "here",
+          "group": "text",
+          "weight": 5.355025034952075
+        },
+        {
+          "name": "token:her",
+          "display": "her",
+          "group": "text",
+          "weight": 5.189874425749838
+        },
+        {
+          "name": "money_terms",
+          "display": "money_terms",
+          "group": "lexicon",
+          "weight": 5.1393966328463465
+        },
+        {
+          "name": "token:your account",
+          "display": "your account",
+          "group": "text",
+          "weight": 5.074872708508543
+        },
+        {
+          "name": "token:men",
+          "display": "men",
+          "group": "text",
+          "weight": 5.048740564257842
+        },
+        {
+          "name": "token:watches",
+          "display": "watches",
+          "group": "text",
+          "weight": 4.809978479351117
+        },
+        {
+          "name": "token:remove",
+          "display": "remove",
+          "group": "text",
+          "weight": 4.453591485716702
+        },
+        {
+          "name": "token:money",
+          "display": "money",
+          "group": "text",
+          "weight": 4.443321573200544
+        },
+        {
+          "name": "token:man",
+          "display": "man",
+          "group": "text",
+          "weight": 4.441461595851179
+        },
+        {
+          "name": "exclamation_log",
+          "display": "exclamation_log",
+          "group": "structure",
+          "weight": 4.284248914886675
+        },
+        {
+          "name": "token:health",
+          "display": "health",
+          "group": "text",
+          "weight": 4.12415601189369
+        },
+        {
+          "name": "token:online",
+          "display": "online",
+          "group": "text",
+          "weight": 4.098805570494875
+        },
+        {
+          "name": "token:phone mobile",
+          "display": "phone mobile",
+          "group": "text",
+          "weight": 4.04938205031048
+        },
+        {
+          "name": "token:mobile email",
+          "display": "mobile email",
+          "group": "text",
+          "weight": 4.023661709322288
+        },
+        {
+          "name": "token:watch",
+          "display": "watch",
+          "group": "text",
+          "weight": 4.0144834947121115
+        },
+        {
+          "name": "token:software",
+          "display": "software",
+          "group": "text",
+          "weight": 3.9427427576093947
+        },
+        {
+          "name": "token:viagra",
+          "display": "viagra",
+          "group": "text",
+          "weight": 3.8675255606575556
+        },
+        {
+          "name": "token:meds",
+          "display": "meds",
+          "group": "text",
+          "weight": 3.7857984537166236
+        },
+        {
+          "name": "token:sex",
+          "display": "sex",
+          "group": "text",
+          "weight": 3.771978955792368
+        },
+        {
+          "name": "token:investment",
+          "display": "investment",
+          "group": "text",
+          "weight": 3.7590707445828033
+        },
+        {
+          "name": "token:no",
+          "display": "no",
+          "group": "text",
+          "weight": 3.74545995815364
+        },
+        {
+          "name": "token:best",
+          "display": "best",
+          "group": "text",
+          "weight": 3.617151758370964
+        },
+        {
+          "name": "token:replica",
+          "display": "replica",
+          "group": "text",
+          "weight": 3.614402093744643
+        }
+      ],
+      "legitimate": [
+        {
+          "name": "token:wrote",
+          "display": "wrote",
+          "group": "text",
+          "weight": -11.632486882891149
+        },
+        {
+          "name": "token:thanks",
+          "display": "thanks",
+          "group": "text",
+          "weight": -10.134153827053312
+        },
+        {
+          "name": "token:the",
+          "display": "the",
+          "group": "text",
+          "weight": -9.726125498401164
+        },
+        {
+          "name": "token:on",
+          "display": "on",
+          "group": "text",
+          "weight": -7.72201259774122
+        },
+        {
+          "name": "token:zzurl date",
+          "display": "[link] date",
+          "group": "text",
+          "weight": -7.587957581450845
+        },
+        {
+          "name": "token:pm",
+          "display": "pm",
+          "group": "text",
+          "weight": -7.393672309853507
+        },
+        {
+          "name": "token:date",
+          "display": "date",
+          "group": "text",
+          "weight": -6.506396845424896
+        },
+        {
+          "name": "num_urls_log",
+          "display": "num_urls_log",
+          "group": "url",
+          "weight": -6.24321305587012
+        },
+        {
+          "name": "token:to",
+          "display": "to",
+          "group": "text",
+          "weight": -5.5106360830272685
+        },
+        {
+          "name": "token:university",
+          "display": "university",
+          "group": "text",
+          "weight": -5.350223796896143
+        },
+        {
+          "name": "token:attached",
+          "display": "attached",
+          "group": "text",
+          "weight": -4.978016343106386
+        },
+        {
+          "name": "token:doc",
+          "display": "doc",
+          "group": "text",
+          "weight": -4.906250675261218
+        },
+        {
+          "name": "token:perl",
+          "display": "perl",
+          "group": "text",
+          "weight": -4.776544972967146
+        },
+        {
+          "name": "token:congratulations",
+          "display": "congratulations",
+          "group": "text",
+          "weight": -4.599302608353028
+        },
+        {
+          "name": "token:for",
+          "display": "for",
+          "group": "text",
+          "weight": -4.586760159101157
+        },
+        {
+          "name": "token:that",
+          "display": "that",
+          "group": "text",
+          "weight": -4.580485986071761
+        },
+        {
+          "name": "token:re",
+          "display": "re",
+          "group": "text",
+          "weight": -4.577639047975689
+        },
+        {
+          "name": "token:gas",
+          "display": "gas",
+          "group": "text",
+          "weight": -4.577093443474553
+        },
+        {
+          "name": "token:energy",
+          "display": "energy",
+          "group": "text",
+          "weight": -4.474327508845967
+        },
+        {
+          "name": "token:hpl",
+          "display": "hpl",
+          "group": "text",
+          "weight": -4.332263991528228
+        },
+        {
+          "name": "token:meeting",
+          "display": "meeting",
+          "group": "text",
+          "weight": -4.268723938071511
+        },
+        {
+          "name": "token:monday",
+          "display": "monday",
+          "group": "text",
+          "weight": -4.22227271362888
+        },
+        {
+          "name": "token:at",
+          "display": "at",
+          "group": "text",
+          "weight": -4.18148941348927
+        },
+        {
+          "name": "token:list",
+          "display": "list",
+          "group": "text",
+          "weight": -4.145240874483598
+        },
+        {
+          "name": "token:please",
+          "display": "please",
+          "group": "text",
+          "weight": -4.0366093225567425
+        },
+        {
+          "name": "token:employees",
+          "display": "employees",
+          "group": "text",
+          "weight": -4.012257583062236
+        },
+        {
+          "name": "token:subject",
+          "display": "subject",
+          "group": "text",
+          "weight": -3.924724141202825
+        },
+        {
+          "name": "token:would",
+          "display": "would",
+          "group": "text",
+          "weight": -3.9237906347821956
+        },
+        {
+          "name": "token:tony",
+          "display": "tony",
+          "group": "text",
+          "weight": -3.923693623524806
+        },
+        {
+          "name": "token:am",
+          "display": "am",
+          "group": "text",
+          "weight": -3.877883278815122
+        }
+      ],
+      "n_features": 200018,
+      "structured": [
+        {
+          "name": "num_urls_log",
+          "display": "num_urls_log",
+          "group": "url",
+          "weight": -6.24321305587012
+        },
+        {
+          "name": "money_terms",
+          "display": "money_terms",
+          "group": "lexicon",
+          "weight": 5.1393966328463465
+        },
+        {
+          "name": "exclamation_log",
+          "display": "exclamation_log",
+          "group": "structure",
+          "weight": 4.284248914886675
+        },
+        {
+          "name": "max_subdomains",
+          "display": "max_subdomains",
+          "group": "url",
+          "weight": -3.8428756358170886
+        },
+        {
+          "name": "body_len_log",
+          "display": "body_len_log",
+          "group": "structure",
+          "weight": -2.86834414373414
+        },
+        {
+          "name": "currency_log",
+          "display": "currency_log",
+          "group": "structure",
+          "weight": -2.311348988044699
+        },
+        {
+          "name": "urgency_terms",
+          "display": "urgency_terms",
+          "group": "lexicon",
+          "weight": 2.012824678052391
+        },
+        {
+          "name": "max_url_len_log",
+          "display": "max_url_len_log",
+          "group": "url",
+          "weight": -1.67587675913157
+        },
+        {
+          "name": "has_plain_http_url",
+          "display": "has_plain_http_url",
+          "group": "url",
+          "weight": 1.5129192065007233
+        },
+        {
+          "name": "has_ip_url",
+          "display": "has_ip_url",
+          "group": "url",
+          "weight": 1.3836659962825164
+        },
+        {
+          "name": "sender_local_digits",
+          "display": "sender_local_digits",
+          "group": "sender",
+          "weight": 1.2323990737470691
+        },
+        {
+          "name": "sender_freemail",
+          "display": "sender_freemail",
+          "group": "sender",
+          "weight": -0.8497373165265434
+        },
+        {
+          "name": "has_shortener_url",
+          "display": "has_shortener_url",
+          "group": "url",
+          "weight": -0.6936571233454507
+        },
+        {
+          "name": "credential_terms",
+          "display": "credential_terms",
+          "group": "lexicon",
+          "weight": 0.6027236805215798
+        },
+        {
+          "name": "uppercase_ratio",
+          "display": "uppercase_ratio",
+          "group": "structure",
+          "weight": 0.4374914897561605
+        },
+        {
+          "name": "has_at_url",
+          "display": "has_at_url",
+          "group": "url",
+          "weight": 0.2587081988937816
+        },
+        {
+          "name": "sender_display_mismatch",
+          "display": "sender_display_mismatch",
+          "group": "sender",
+          "weight": 0.23959114969809578
+        },
+        {
+          "name": "has_html",
+          "display": "has_html",
+          "group": "structure",
+          "weight": 0.0
+        }
+      ]
+    }
+  ],
+  "permutation_importance": {
+    "model_version": "random_forest-metadata-20261202-c8510ff-ml5",
+    "scoring": "macro_f1",
+    "n_repeats": 5,
+    "n_rows": 3690,
+    "baseline_macro_f1": 0.9538209044881147,
+    "features": [
+      {
+        "name": "body_len_log",
+        "display": "body_len_log",
+        "group": "structure",
+        "permutation_mean": 0.22831124275975506,
+        "permutation_std": 0.004901575514518277,
+        "impurity": 0.2846558848678736
+      },
+      {
+        "name": "uppercase_ratio",
+        "display": "uppercase_ratio",
+        "group": "structure",
+        "permutation_mean": 0.12115430276445723,
+        "permutation_std": 0.003693597239063317,
+        "impurity": 0.16850568724468176
+      },
+      {
+        "name": "max_url_len_log",
+        "display": "max_url_len_log",
+        "group": "url",
+        "permutation_mean": 0.0895920288079313,
+        "permutation_std": 0.0030258273557159437,
+        "impurity": 0.15461161163907092
+      },
+      {
+        "name": "money_terms",
+        "display": "money_terms",
+        "group": "lexicon",
+        "permutation_mean": 0.05026344054469929,
+        "permutation_std": 0.001602246618753333,
+        "impurity": 0.05913563412414797
+      },
+      {
+        "name": "exclamation_log",
+        "display": "exclamation_log",
+        "group": "structure",
+        "permutation_mean": 0.04760030773081669,
+        "permutation_std": 0.002273757677033011,
+        "impurity": 0.050160838900106815
+      },
+      {
+        "name": "max_subdomains",
+        "display": "max_subdomains",
+        "group": "url",
+        "permutation_mean": 0.034827605792360904,
+        "permutation_std": 0.0030041105704215025,
+        "impurity": 0.056998334444014524
+      },
+      {
+        "name": "has_at_url",
+        "display": "has_at_url",
+        "group": "url",
+        "permutation_mean": 0.019808213562009146,
+        "permutation_std": 0.0010455141068784401,
+        "impurity": 0.024952098603348835
+      },
+      {
+        "name": "sender_freemail",
+        "display": "sender_freemail",
+        "group": "sender",
+        "permutation_mean": 0.016708158149509232,
+        "permutation_std": 0.0003713904616579498,
+        "impurity": 0.019401855713437437
+      },
+      {
+        "name": "currency_log",
+        "display": "currency_log",
+        "group": "structure",
+        "permutation_mean": 0.014809746077812113,
+        "permutation_std": 0.0005866126649404452,
+        "impurity": 0.020047441363965815
+      },
+      {
+        "name": "sender_local_digits",
+        "display": "sender_local_digits",
+        "group": "sender",
+        "permutation_mean": 0.013930226608357965,
+        "permutation_std": 0.0009332911389554117,
+        "impurity": 0.03871139682452778
+      },
+      {
+        "name": "num_urls_log",
+        "display": "num_urls_log",
+        "group": "url",
+        "permutation_mean": 0.013190661181944119,
+        "permutation_std": 0.001879161031373675,
+        "impurity": 0.06348978076410648
+      },
+      {
+        "name": "urgency_terms",
+        "display": "urgency_terms",
+        "group": "lexicon",
+        "permutation_mean": 0.012063024283752211,
+        "permutation_std": 0.0006349307811272754,
+        "impurity": 0.02473514019420427
+      },
+      {
+        "name": "has_plain_http_url",
+        "display": "has_plain_http_url",
+        "group": "url",
+        "permutation_mean": 0.010527018927169406,
+        "permutation_std": 0.0013326267191235011,
+        "impurity": 0.014194021743095227
+      },
+      {
+        "name": "credential_terms",
+        "display": "credential_terms",
+        "group": "lexicon",
+        "permutation_mean": 0.006521242506227787,
+        "permutation_std": 0.001171501685627383,
+        "impurity": 0.014545154319452957
+      },
+      {
+        "name": "sender_display_mismatch",
+        "display": "sender_display_mismatch",
+        "group": "sender",
+        "permutation_mean": 0.0017592922069302297,
+        "permutation_std": 0.0005721698561464353,
+        "impurity": 0.003204851782178775
+      },
+      {
+        "name": "has_ip_url",
+        "display": "has_ip_url",
+        "group": "url",
+        "permutation_mean": 0.0006548256332309599,
+        "permutation_std": 0.00013614063533801577,
+        "impurity": 0.002320718632479282
+      },
+      {
+        "name": "has_shortener_url",
+        "display": "has_shortener_url",
+        "group": "url",
+        "permutation_mean": 0.0002718478718328754,
+        "permutation_std": 0.0,
+        "impurity": 0.00032954883930755584
+      },
+      {
+        "name": "has_html",
+        "display": "has_html",
+        "group": "structure",
+        "permutation_mean": 0.0,
+        "permutation_std": 0.0,
+        "impurity": 0.0
+      }
+    ]
+  },
+  "ablation": [
+    {
+      "model_version": "logreg-combined-20261202-c8510ff-ml5-scv",
+      "name": "logreg-combined",
+      "feature_set": "combined",
+      "baseline": {
+        "macro_f1": 0.9858076303362528,
+        "spam_recall": 0.9909318323952471,
+        "spam_recall_at_fpr_1pct": 0.9793621013133208,
+        "fpr_legitimate": 0.01969439728353141
+      },
+      "drops": [
+        {
+          "dropped": "url",
+          "n_features": 7,
+          "macro_f1": 0.9858093065274067,
+          "spam_recall": 0.9896810506566605,
+          "spam_recall_at_fpr_1pct": 0.9734208880550344,
+          "fpr_legitimate": 0.01833616298811545,
+          "delta_macro_f1": 1.6761911538765162e-06,
+          "delta_spam_recall": -0.001250781738586615,
+          "delta_spam_recall_at_fpr_1pct": -0.0059412132582864485,
+          "delta_fpr_legitimate": -0.0013582342954159589
+        },
+        {
+          "dropped": "sender",
+          "n_features": 3,
+          "macro_f1": 0.9862972272606181,
+          "spam_recall": 0.9912445278298937,
+          "spam_recall_at_fpr_1pct": 0.9821763602251408,
+          "fpr_legitimate": 0.019015280135823428,
+          "delta_macro_f1": 0.0004895969243652321,
+          "delta_spam_recall": 0.00031269543464662597,
+          "delta_spam_recall_at_fpr_1pct": 0.002814258911819967,
+          "delta_fpr_legitimate": -0.0006791171477079812
+        },
+        {
+          "dropped": "structure",
+          "n_features": 5,
+          "macro_f1": 0.9858084745107865,
+          "spam_recall": 0.9903064415259537,
+          "spam_recall_at_fpr_1pct": 0.9840525328330206,
+          "fpr_legitimate": 0.019015280135823428,
+          "delta_macro_f1": 8.441745336096318e-07,
+          "delta_spam_recall": -0.000625390869293363,
+          "delta_spam_recall_at_fpr_1pct": 0.004690431519699834,
+          "delta_fpr_legitimate": -0.0006791171477079812
+        },
+        {
+          "dropped": "lexicon",
+          "n_features": 3,
+          "macro_f1": 0.9862976347930863,
+          "spam_recall": 0.9909318323952471,
+          "spam_recall_at_fpr_1pct": 0.9796747967479674,
+          "fpr_legitimate": 0.01867572156196944,
+          "delta_macro_f1": 0.0004900044568334483,
+          "delta_spam_recall": 0.0,
+          "delta_spam_recall_at_fpr_1pct": 0.00031269543464662597,
+          "delta_fpr_legitimate": -0.00101867572156197
+        },
+        {
+          "dropped": "all structured",
+          "n_features": 18,
+          "macro_f1": 0.9861338917078333,
+          "spam_recall": 0.9912445278298937,
+          "spam_recall_at_fpr_1pct": 0.9793621013133208,
+          "fpr_legitimate": 0.01935483870967742,
+          "delta_macro_f1": 0.00032626137158042745,
+          "delta_spam_recall": 0.00031269543464662597,
+          "delta_spam_recall_at_fpr_1pct": 0.0,
+          "delta_fpr_legitimate": -0.00033955857385398885
+        }
+      ]
+    },
+    {
+      "model_version": "random_forest-metadata-20261202-c8510ff-ml5",
+      "name": "random_forest-metadata",
+      "feature_set": "metadata",
+      "baseline": {
+        "macro_f1": 0.9512652507351476,
+        "spam_recall": 0.9530201342281879,
+        "spam_recall_at_fpr_1pct": 0.87248322147651,
+        "fpr_legitimate": 0.049251870324189526
+      },
+      "drops": [
+        {
+          "dropped": "url",
+          "n_features": 7,
+          "macro_f1": 0.921312552025098,
+          "spam_recall": 0.9242569511025887,
+          "spam_recall_at_fpr_1pct": 0.7310642377756472,
+          "fpr_legitimate": 0.0798004987531172,
+          "delta_macro_f1": -0.029952698710049575,
+          "delta_spam_recall": -0.028763183125599223,
+          "delta_spam_recall_at_fpr_1pct": -0.1414189837008628,
+          "delta_fpr_legitimate": 0.03054862842892768
+        },
+        {
+          "dropped": "sender",
+          "n_features": 3,
+          "macro_f1": 0.9443624862619275,
+          "spam_recall": 0.9482262703739214,
+          "spam_recall_at_fpr_1pct": 0.8413231064237776,
+          "fpr_legitimate": 0.05860349127182045,
+          "delta_macro_f1": -0.006902764473220024,
+          "delta_spam_recall": -0.0047938638542665,
+          "delta_spam_recall_at_fpr_1pct": -0.031160115052732418,
+          "delta_fpr_legitimate": 0.009351620947630923
+        },
+        {
+          "dropped": "structure",
+          "n_features": 5,
+          "macro_f1": 0.8567939693696098,
+          "spam_recall": 0.9496644295302014,
+          "spam_recall_at_fpr_1pct": 0.5637583892617449,
+          "fpr_legitimate": 0.24937655860349128,
+          "delta_macro_f1": -0.09447128136553773,
+          "delta_spam_recall": -0.003355704697986517,
+          "delta_spam_recall_at_fpr_1pct": -0.3087248322147651,
+          "delta_fpr_legitimate": 0.20012468827930174
+        },
+        {
+          "dropped": "lexicon",
+          "n_features": 3,
+          "macro_f1": 0.9223601650299762,
+          "spam_recall": 0.9276126558005753,
+          "spam_recall_at_fpr_1pct": 0.822627037392138,
+          "fpr_legitimate": 0.0816708229426434,
+          "delta_macro_f1": -0.028905085705171363,
+          "delta_spam_recall": -0.025407478427612595,
+          "delta_spam_recall_at_fpr_1pct": -0.04985618408437198,
+          "delta_fpr_legitimate": 0.03241895261845387
+        }
+      ]
+    }
+  ],
+  "figures": [
+    "feature_lr_coefficients.png",
+    "feature_rf_permutation.png",
+    "feature_ablation.png"
+  ]
+}

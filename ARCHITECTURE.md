@@ -252,8 +252,12 @@ received → classified ──(run_agents=false)──────────�
 //   "selection": { "metric": "spam_recall_at_fpr_1pct", "params": {...}, "grid": [...] }
 // leakage.json — ML-4 source probe + cross-source results (ml/reports/leakage.md); not served by the API
 // training_size.json — same run objects, multiple train_fraction / seed values
-// test_report.json  — final served model on test split; written once by ml final-test script
-// error_analysis.json — sampled FP/FN with category annotations
+// test_report.json  — final served model on test split; written once by ml.scripts.final_test (ML-10):
+//   { model_version, split: "test", n, n_by_label, metrics: {<run metrics>, brier, fnr_by_source, latency_*},
+//     validation: {<val_sel metrics>}, by_source: [...], routing: {...}, reliability: [...], served_path_check }
+// error_analysis.json — { summary: { false_positive|false_negative: { count, by_source, by_category } },
+//   category_method: "rules", items: [ { id, kind, source, true_label, pred_label, p_spam, confidence,
+//   category, subject, text (≤500 chars) } ] }   (ML.md §9)
 ```
 
 `is_placeholder: true` is allowed **only** in fixtures under `frontend/src/mocks/`. Committed files in
@@ -347,7 +351,8 @@ each package. No secrets in code, config files or tests.
 finds the nearest `.env` from the working directory upwards and copies it into `os.environ` without overriding
 variables that are already set. That way `agents.config` and the google-genai SDK (`GEMINI_API_KEY`) see the same
 values as the backend. Library packages (`agents`, `ml`, `contracts`) never read `.env` themselves. In Docker,
-compose injects the variables and no `.env` is read in the container (PRD D-23).
+compose injects the variables and no `.env` is read in the container (PRD D-23). Relative `MODEL_DIR` / `METRICS_DIR`
+are resolved against the repo root (`app.settings.REPO_ROOT`), never the working directory.
 
 ## 8. Security
 

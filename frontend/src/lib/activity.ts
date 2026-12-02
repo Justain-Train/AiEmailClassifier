@@ -58,18 +58,40 @@ export function share(part: number, total: number): number | null {
   return total > 0 ? part / total : null;
 }
 
-export type Cell = "phishing" | "spam" | "legitimate" | "pending";
-/** One cell per email (newest first) for the overview grid. */
-export function cellsFor(emails: EmailSummary[], max: number): Cell[] {
-  return emails
-    .slice(0, max)
-    .map((e) =>
-      e.likely_phishing
-        ? "phishing"
-        : e.label === "spam"
-          ? "spam"
-          : e.label === "legitimate"
-            ? "legitimate"
-            : "pending",
-    );
+/**
+ * ML confidence tier of one email. "Low confidence" = the model's probability for its own label is
+ * below the routing threshold T_legit (from the served model). A low-confidence legitimate email is
+ * exactly what the router sends to the agents as `low_confidence`; spam is always routed, and its
+ * tier only shows how sure the model was. Without a threshold every label counts as confident.
+ */
+export type Tier = "spam" | "spam_low" | "legit_low" | "legitimate" | "pending";
+export const TIERS: Tier[] = ["spam", "spam_low", "legit_low", "legitimate", "pending"];
+
+export function tierOf(e: EmailSummary, threshold: number | null | undefined): Tier {
+  if (e.label === null) return "pending";
+  const low = threshold != null && e.confidence !== null && e.confidence < threshold;
+  if (e.label === "spam") return low ? "spam_low" : "spam";
+  return low ? "legit_low" : "legitimate";
+}
+
+export type ShareCell = { id: string; tier: Tier; phishing: boolean; confidence: number | null };
+
+/** One cell per email (newest first) for the overview grid; `phishing` is the agents' finding. */
+export function shareCells(
+  emails: EmailSummary[],
+  max: number,
+  threshold: number | null | undefined,
+): ShareCell[] {
+  return emails.slice(0, max).map((e) => ({
+    id: e.id,
+    tier: tierOf(e, threshold),
+    phishing: e.likely_phishing === true,
+    confidence: e.confidence,
+  }));
+}
+
+export function tierCounts(cells: ShareCell[]): Record<Tier, number> {
+  const out = Object.fromEntries(TIERS.map((t) => [t, 0])) as Record<Tier, number>;
+  for (const c of cells) out[c.tier] += 1;
+  return out;
 }

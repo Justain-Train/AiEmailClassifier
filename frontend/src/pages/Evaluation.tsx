@@ -5,6 +5,14 @@ import type { MetricsReport } from "@/api/types";
 import { Panel } from "@/components/Panel";
 import { ErrorState } from "@/components/ErrorState";
 import { MockBadge } from "@/components/Badges";
+import { ComparisonTable } from "@/components/ComparisonTable";
+import { ErrorAnalysis } from "@/components/ErrorAnalysis";
+import { FeatureAnalysis } from "@/components/FeatureAnalysis";
+import { TrainingSizeChart } from "@/components/TrainingSizeChart";
+import { featureAnalysisView, trainingSizeSeries } from "@/lib/analysis";
+import { TestReport } from "@/components/TestReport";
+import { errorAnalysisView, testReportView } from "@/lib/evaluation";
+import { comparisonRows } from "@/lib/comparison";
 import { flatRows } from "@/lib/metrics";
 import { isPlaceholder } from "@/lib/overview";
 
@@ -12,7 +20,7 @@ const SECTIONS: { key: keyof MetricsReport; title: string; text: string }[] = [
   {
     key: "test_report",
     title: "Final test report",
-    text: "Written once by ml.scripts.final_test after model selection (ML.md §7.4).",
+    text: "The served model on the locked test split, read once by ml.scripts.final_test (ML.md §7.4).",
   },
   {
     key: "model_comparison",
@@ -22,17 +30,17 @@ const SECTIONS: { key: keyof MetricsReport; title: string; text: string }[] = [
   {
     key: "training_size",
     title: "Training size",
-    text: "Macro-F1 and spam recall vs. training fraction (ML.md §7.2).",
+    text: "Validation scores vs. share of the training split, 3 seeds (ML.md §7.2).",
   },
   {
     key: "feature_analysis",
     title: "Feature analysis",
-    text: "Top features per class and ablations (ML.md §8).",
+    text: "Which features drive the models: LR weights, RF permutation importance, ablations (ML.md §8).",
   },
   {
     key: "error_analysis",
     title: "Error analysis",
-    text: "Categorised false positives and false negatives (ML.md §9).",
+    text: "False positives and false negatives from the final test, categorised (ML.md §9).",
   },
 ];
 
@@ -58,9 +66,29 @@ export function Evaluation() {
         ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} height={120} radius={14} />)
         : SECTIONS.map((s) => {
             const data = metrics.data[s.key];
+            const served = model.data?.model_version;
+            const rows = s.key === "model_comparison" && !mock ? comparisonRows(data, served) : [];
+            const test = s.key === "test_report" && !mock ? testReportView(data) : null;
+            const errors = s.key === "error_analysis" && !mock ? errorAnalysisView(data) : null;
+            const sizeDoc =
+              s.key === "training_size" && !mock && trainingSizeSeries(data, "macro_f1").length
+                ? data
+                : null;
+            const features =
+              s.key === "feature_analysis" && !mock ? featureAnalysisView(data) : null;
             return (
               <Panel key={s.key} title={s.title} description={s.text} testId={`eval-${s.key}`}>
-                {data ? (
+                {rows.length > 0 ? (
+                  <ComparisonTable rows={rows} />
+                ) : test ? (
+                  <TestReport view={test} servedVersion={served} />
+                ) : errors ? (
+                  <ErrorAnalysis view={errors} />
+                ) : sizeDoc ? (
+                  <TrainingSizeChart doc={sizeDoc} />
+                ) : features ? (
+                  <FeatureAnalysis view={features} />
+                ) : data ? (
                   <table className="w-full text-sm">
                     <tbody>
                       {flatRows(data).map((r) => (

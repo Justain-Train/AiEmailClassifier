@@ -64,6 +64,7 @@ def test_loaded_env_reaches_agents_settings(
     [
         "http://localhost:5173,http://example.test",
         '["http://localhost:5173", "http://example.test"]',
+        "[http://localhost:5173,http://example.test]",  # after a shell `source .env`
     ],
 )
 def test_cors_origins_accepts_csv_and_json(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
@@ -72,3 +73,27 @@ def test_cors_origins_accepts_csv_and_json(monkeypatch: pytest.MonkeyPatch, raw:
         "http://localhost:5173",
         "http://example.test",
     ]
+
+
+def test_relative_artifact_paths_resolve_against_repo_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from app.settings import REPO_ROOT
+
+    monkeypatch.chdir(tmp_path)  # cwd must not matter
+    s = Settings(model_dir="artifacts/models/CURRENT", metrics_dir="/abs/metrics")
+    assert s.model_dir == str(REPO_ROOT / "artifacts/models/CURRENT")
+    assert s.metrics_dir == "/abs/metrics"
+    assert (REPO_ROOT / "backend" / "app" / "settings.py").is_file()
+
+
+def test_env_example_has_no_inline_comment_on_empty_value() -> None:
+    """docker compose's env_file parser reads `X=   # note` as X="# note" (BE-7)."""
+    from app.settings import REPO_ROOT
+
+    bad = [
+        line
+        for line in (REPO_ROOT / ".env.example").read_text().splitlines()
+        if line.split("=", 1)[-1].strip().startswith("#") and not line.startswith("#")
+    ]
+    assert bad == []

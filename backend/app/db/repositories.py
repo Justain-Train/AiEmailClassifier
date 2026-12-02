@@ -56,6 +56,14 @@ async def insert_email(
     return email
 
 
+async def existing_body_hashes(session: AsyncSession, hashes: list[str]) -> set[str]:
+    """Which of these body hashes are already stored (seed idempotency, BE-6)."""
+    if not hashes:
+        return set()
+    result = await session.execute(select(Email.body_sha256).where(Email.body_sha256.in_(hashes)))
+    return set(result.scalars())
+
+
 async def get_email(session: AsyncSession, email_id: uuid.UUID) -> Email | None:
     return await session.get(Email, email_id, populate_existing=True)
 
