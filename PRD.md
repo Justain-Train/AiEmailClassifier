@@ -141,18 +141,25 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | D-10 | The Investigation Agent is a single structured LLM call over precomputed deterministic signals (URL/sender analysis done in code). A multi-step tool-using loop is a stretch goal, adopted only if evaluation shows it helps. | Proposed |
 | D-11 | Grounding check details (AGENTS.md §5, AG-1). Quotes are matched against the **original** email fields, not the sanitized prompt text. Both sides are NFC-normalised, non-breaking spaces and other Unicode whitespace become plain spaces, and runs of whitespace collapse to one. Matching stays **case-sensitive**. A quote's claimed location must match where it is found. A `url` element is matched against the URL list extracted into `EmailFeatures`, not the raw body. | Proposed (Dev 2) |
 | D-12 | Routing (AG-1): an `MLPrediction` without `probabilities["legitimate"]` is an error. The router does not assume a value. | Proposed (Dev 2) |
-| D-13 | When grounding drops evidence or elements, the agent's `risk` and `likely_phishing` are kept as-is, and the dropped items are recorded in the grounding report. They are not recalculated, because the spec defines no recalculation rule. | Proposed (Dev 2) |
+| D-13 | When grounding drops evidence or elements, the agent's `risk` and `likely_phishing` are kept as-is, and the dropped items are recorded in the grounding report. They are not recalculated, because the spec defines no recalculation rule. **Exception: the D-15 risk floor (D-22).** | Proposed (Dev 2) |
 | D-14 | If the Explanation Agent fails or returns invalid output, the grounded `InvestigationResult` is still stored. `explanation` is `null`, and only the explanation's `AgentRunMeta` is marked `failed` / `invalid_output`. The explanation is never run when the investigation did not succeed. | Proposed (Dev 2) |
 | D-15 | Risk rubric (AGENTS.md §3): any credential or payment request is `high`, with or without a link, because asking for the secret is itself the harvest. Spoofing is `high` only together with a link. Prompts `investigation@v1`/`@v2` and `agents/eval/ANNOTATION.md` use the same rule. | Proposed (Dev 2) |
+| D-16 | Gold-set annotation procedure (AG-3, `agents/eval/ANNOTATION.md` §6–§7): gold records in `agents/eval/gold/{dev,test}.jsonl` keyed by `row_hash` from `data/splits/v1.json`, with no email bodies; the 50 double-annotated emails are 15 dev / 35 test; κ is computed on the raw annotations before adjudication (linear-weighted κ for risk, per-tactic binary κ plus the macro average, plain κ for `likely_phishing`; evidence spans are not in κ); disagreements are adjudicated by the two annotators, with a third dev deciding if they can't agree. | Superseded by D-20 |
+| D-17 | The gold sampler `agents/eval/sample_gold.py` is the one exception to the test-split lock (CLAUDE.md rule 6). It reads the test split only with `--allow-test`, only to select the 150 agent-test gold emails, and appends every run to `artifacts/metrics/test_access_log.jsonl`. Resolves OQ-8. | **Accepted (Dev 2, 2026-12-02)** |
+| D-18 | Gold sampling (AG-6): an equal quota per label × source stratum (5 per stratum → 50 dev from `val_sel`; 15 per stratum → 150 test), seed 42, bodies limited to 50–5,000 cleaned characters so each email fits the annotation time budget, and 3 reserves per stratum for skipped emails. ML-confidence buckets (AGENTS.md §8.1) are not used yet because no model exists; the confidence distribution of the gold set is reported after ML-3. | Superseded by D-20 |
+| D-19 | The dashboard uses the **affectUI** component library (affectui.com): copy-in `.tsx` components, free MIT items only unless the team buys Pro, wrapped by our own presentational components. Details and constraints are in DASHBOARD.md §1. | **Accepted (Dev 4 agreed, recorded by Dev 2, 2026-12-02)** |
+| D-20 | **No human gold set** (decided by Dev 2, 2026-12-02). AG-6 is dropped. Agent evaluation uses only metrics that need no labels: evidence grounding rate, schema-valid and failure rate, injection robustness, latency, cost and routing rate. They are measured on the fixed 50-email `val_sel` sample (`agents/eval/gold/dev_selection.json`) during development and on a test-split sample for the final run (D-17). Tactic P/R/F1, risk agreement, `likely_phishing` P/R and annotator κ are **not measured**, so the project makes no claims about the agents' accuracy (CLAUDE.md rule 10). Supersedes D-16 and the annotation part of D-18. | **Accepted (Dev 2, 2026-12-02)** |
+| D-21 | **No rater study** (decided by Dev 2, 2026-12-02). X-5 and TESTING.md §6.3 are dropped. Explanation relevance and usefulness are not measured, and neither is the human evidence-correctness check (AGENTS.md §8.2); no LLM judge is used either, since it would need human agreement to be valid. Explanations are evaluated automatically only: schema validity, evidence-id and quote checks (`validate_explanation`), length and failure rate. | **Accepted (Dev 2, 2026-12-02)** |
+| D-22 | **Risk floor enforced in code** (`agents/src/agents/rubric.py`). After grounding, if a *grounded* `credential_request` or `payment_request` tactic remains and the model's `risk_level` is not `high`, it is raised to `high` (PRD D-15). It only ever raises risk, never touches the label or `likely_phishing`, and is applied before the Explanation Agent runs. Reason: AG-7 validation runs (`agents/eval/results/`) found the model rating such emails `medium` (4/50 with `investigation@v1`, 2/50 with `@v2`). The change is logged and counted by the eval runner; storing it per email would need a contract field (Dev 3 review). Spoofing plus a link (the other D-15 high case) is not enforced. | **Accepted (Dev 2, 2026-12-02)** |
 
 ## 8. Assumptions to validate
 
 | ID | Assumption | How to validate | Owner |
 |---|---|---|---|
-| A-1 | The dataset's label is binary (legitimate = 0, spam/phishing = 1), with ~42.9k positive and ~39.6k legitimate emails as stated in the proposal. Our understanding is that it merges several corpora (CEAS_08, Enron, Ling, Nazario, Nigerian_Fraud, SpamAssassin). | ML-0 inspection report | Dev 1 |
-| A-2 | Sender / receiver / date / URL fields exist for only some sources. The `urls` column may be a 0/1 flag rather than the URLs themselves. | ML-0 | Dev 1 |
+| A-1 | The dataset's label is binary (legitimate = 0, spam/phishing = 1), with ~42.9k positive and ~39.6k legitimate emails as stated in the proposal. Our understanding is that it merges several corpora (CEAS_08, Enron, Ling, Nazario, Nigerian_Fraud, SpamAssassin). | ML-0 inspection report. **Confirmed (ML-0, 2026-12-02):** 42,891 spam / 39,595 legitimate; the combined file is the union of the six source files (`ml/reports/dataset_report.md`). | Dev 1 |
+| A-2 | Sender / receiver / date / URL fields exist for only some sources. The `urls` column may be a 0/1 flag rather than the URLs themselves. | ML-0. **Confirmed (ML-0):** Enron and Ling have only subject/body/label; `urls` is a 0/1 flag. Also found: most Nazario bodies lost their links, and Enron/Ling URLs are tokenised (report §1). | Dev 1 |
 | A-3 | After calibration, enough emails fall above `T_legit` that agent cost stays manageable. | Routing rate on validation | Dev 1 + Dev 2 |
-| A-4 | Four hand-labelling volunteers can annotate ~200 emails for the agent gold set. | Plan in Phase 1 | Dev 2 |
+| A-4 | Four hand-labelling volunteers can annotate ~200 emails for the agent gold set. | Plan in Phase 1 | Dev 2 (moot: no gold set, D-20) |
 | A-5 | A GPU (Colab or similar) is available for transformer fine-tuning. | Dev 1 confirms | Dev 1 |
 
 ## 9. Open questions
@@ -164,8 +171,10 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | OQ-3 | LLM budget for development and evaluation, and which Gemini model to use (a cheaper Flash-tier model vs a Pro-tier model). Decide by comparing quality on the agent dev set. Also confirm whether the free tier's data-use terms are acceptable (the dataset is public, but submitted demo emails may not be). | Phase 2 start | Agents |
 | OQ-4 | Does "agents grab emails" (proposal) require a mailbox connector, or is API/seed submission acceptable? | Phase 1 | Scope |
 | OQ-5 | Project timeline: how many weeks each phase lasts. | Now | TASKS |
-| OQ-6 | Who are the human raters for explanation quality, and how many? | Phase 2 | TESTING §6 |
+| OQ-6 | ~~Who are the human raters for explanation quality?~~ | — | Moot: no rater study (D-21) |
 | OQ-7 | Deployment target for the demo: a laptop with docker-compose, or a hosted service? | Phase 3 | Deployment |
+| OQ-8 | ~~Who may read the ML test split to build the agent-test gold?~~ | — | Resolved by D-17 |
+| OQ-9 | ~~May gold files with email quotes be committed?~~ | — | Moot: no gold set (D-20) |
 
 ## 10. Risks
 
@@ -178,6 +187,6 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | R-5 | LLM hallucinated evidence | High | Substring grounding check, retry, drop and count (AGENTS.md §5) |
 | R-6 | Prompt injection inside an email | Medium | Delimited untrusted input, no side-effecting tools, injection test fixtures |
 | R-7 | LLM cost or latency is too high | Medium | Routing, model choice (`LLM_MODEL`), cost tracking, kill switch |
-| R-8 | Agent quality cannot be measured without labels | High | Gold set (AGENTS.md §8) scheduled as an explicit task |
+| R-8 | Agent quality cannot be measured without labels | High | **Accepted risk (D-20):** no gold set. Only label-free metrics are reported, and the report states that the agents' accuracy was not measured. |
 | R-9 | Contract drift between workstreams | Medium | `contracts/` package, OpenAPI-generated TS types, contract tests |
 | R-10 | Transformer training is slow or unavailable | Low | Classical models are the baseline; transformer results are reported if feasible |

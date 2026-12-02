@@ -1,0 +1,215 @@
+{
+  "split_version": "v1",
+  "generated_at": "2026-12-02T08:16:58Z",
+  "git_sha": "6fa760f7dfaac40148090f56a6c81d8232b280b1",
+  "dataset": "naserabdullahalam/phishing-email-dataset",
+  "sources": [
+    "CEAS_08",
+    "Enron",
+    "Ling",
+    "Nazario",
+    "Nigerian_Fraud",
+    "SpamAssasin"
+  ],
+  "seed": 42,
+  "fractions": {
+    "train": 0.7,
+    "val_cal": 0.075,
+    "val_sel": 0.075,
+    "test": 0.15
+  },
+  "stratify_by": [
+    "label",
+    "source"
+  ],
+  "cleaning_version": 1,
+  "row_hash": "sha256(casefold(clean(subject)) + '\\n' + casefold(clean(body)))",
+  "split_file": "data/splits/v1.json",
+  "split_sha256": "290cb1eddc7ef694c62c543763fa7c911434fccbb93b77f7a9cc52797a4b6b52",
+  "data_sha256": "7adf876b5b5b601f29b42b98507f9692dc17c3d40fd30e88d6a1180f4208f657",
+  "rows": 81885,
+  "raw_files": {
+    "CEAS_08.csv": {
+      "sha256": "22375e7d5f5a8229dbe987914ee9b3705656c590038662a7df6054629b376074",
+      "bytes": 67902056,
+      "rows": 39154
+    },
+    "Enron.csv": {
+      "sha256": "99933d3233510cf5dc2ee7768ddc609425cb8002bf5d7691d9a7157ffa5fd318",
+      "bytes": 45557673,
+      "rows": 29767
+    },
+    "Ling.csv": {
+      "sha256": "c133792260f18b251e9377b9cb31bef226322af6dc0d79841f61c67489929eca",
+      "bytes": 9342985,
+      "rows": 2859
+    },
+    "Nazario.csv": {
+      "sha256": "b8fbc4158fbdfaff1ed98584c43d72e283c6352d7ade4d457d34c1d79488d184",
+      "bytes": 7811841,
+      "rows": 1565
+    },
+    "Nigerian_Fraud.csv": {
+      "sha256": "f5d6930763cae6feeae6484131c79655a7440abbb97d6f51eab757aea4e6ab4b",
+      "bytes": 9192393,
+      "rows": 3332
+    },
+    "SpamAssasin.csv": {
+      "sha256": "3bfe8f8abff89f69a98456be50413c2fcb20a476141116dd84ee1507b980c00e",
+      "bytes": 14879195,
+      "rows": 5809
+    },
+    "phishing_email.csv": {
+      "sha256": "73a5c5410baf46ed69517fedfd37910f2e93777dc504b73ea483bc16be3a69d1",
+      "bytes": 106603543,
+      "rows": 82486
+    }
+  },
+  "dedup": {
+    "rows_in": 82486,
+    "empty_body_dropped": 5,
+    "duplicate_rows_dropped": 596,
+    "conflicting_hashes": 0,
+    "conflicting_rows_dropped": 0,
+    "cross_source_duplicate_rows": 2,
+    "rows_out": 81885,
+    "empty_body_by_source": {
+      "Nazario": 2,
+      "Nigerian_Fraud": 1,
+      "SpamAssasin": 2
+    },
+    "duplicates_by_source": {
+      "CEAS_08": 190,
+      "Enron": 343,
+      "Nazario": 13,
+      "Nigerian_Fraud": 41,
+      "SpamAssasin": 9
+    }
+  },
+  "counts": {
+    "train": {
+      "total": 57319,
+      "legitimate": 27477,
+      "spam": 29842,
+      "by_source": {
+        "CEAS_08": {
+          "legitimate": 12102,
+          "spam": 15172
+        },
+        "Enron": {
+          "legitimate": 10832,
+          "spam": 9766
+        },
+        "Ling": {
+          "legitimate": 1681,
+          "spam": 320
+        },
+        "Nazario": {
+          "legitimate": 0,
+          "spam": 1086
+        },
+        "Nigerian_Fraud": {
+          "legitimate": 0,
+          "spam": 2302
+        },
+        "SpamAssasin": {
+          "legitimate": 2862,
+          "spam": 1196
+        }
+      }
+    },
+    "val_cal": {
+      "total": 6140,
+      "legitimate": 2944,
+      "spam": 3196,
+      "by_source": {
+        "CEAS_08": {
+          "legitimate": 1297,
+          "spam": 1625
+        },
+        "Enron": {
+          "legitimate": 1160,
+          "spam": 1046
+        },
+        "Ling": {
+          "legitimate": 180,
+          "spam": 34
+        },
+        "Nazario": {
+          "legitimate": 0,
+          "spam": 116
+        },
+        "Nigerian_Fraud": {
+          "legitimate": 0,
+          "spam": 247
+        },
+        "SpamAssasin": {
+          "legitimate": 307,
+          "spam": 128
+        }
+      }
+    },
+    "val_sel": {
+      "total": 6143,
+      "legitimate": 2945,
+      "spam": 3198,
+      "by_source": {
+        "CEAS_08": {
+          "legitimate": 1297,
+          "spam": 1626
+        },
+        "Enron": {
+          "legitimate": 1161,
+          "spam": 1046
+        },
+        "Ling": {
+          "legitimate": 180,
+          "spam": 35
+        },
+        "Nazario": {
+          "legitimate": 0,
+          "spam": 116
+        },
+        "Nigerian_Fraud": {
+          "legitimate": 0,
+          "spam": 247
+        },
+        "SpamAssasin": {
+          "legitimate": 307,
+          "spam": 128
+        }
+      }
+    },
+    "test": {
+      "total": 12283,
+      "legitimate": 5889,
+      "spam": 6394,
+      "by_source": {
+        "CEAS_08": {
+          "legitimate": 2594,
+          "spam": 3251
+        },
+        "Enron": {
+          "legitimate": 2321,
+          "spam": 2092
+        },
+        "Ling": {
+          "legitimate": 360,
+          "spam": 69
+        },
+        "Nazario": {
+          "legitimate": 0,
+          "spam": 232
+        },
+        "Nigerian_Fraud": {
+          "legitimate": 0,
+          "spam": 494
+        },
+        "SpamAssasin": {
+          "legitimate": 614,
+          "spam": 256
+        }
+      }
+    }
+  }
+}

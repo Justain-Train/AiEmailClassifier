@@ -4,6 +4,7 @@ This is the only module that imports google-genai.
 """
 
 import logging
+import re
 import time
 from collections import defaultdict, deque
 from collections.abc import Mapping, Sequence
@@ -30,7 +31,15 @@ class LLMResult[M: BaseModel]:
 
 
 class LLMError(Exception):
-    """Base class for LLM client failures."""
+    """Base class for LLM client failures.
+
+    ``code`` is a short, fixed identifier chosen by the client (e.g. ``"http_400"``). It never
+    contains input text, so the orchestrator may store it in ``AgentRunMeta.error``.
+    """
+
+    def __init__(self, message: str = "", *, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 class LLMTimeoutError(LLMError):
@@ -67,6 +76,33 @@ TEMPERATURE = 0.0
 _BACKOFF_BASE_SECONDS = 0.5
 _BACKOFF_MAX_SECONDS = 8.0
 _TRANSIENT_HTTP_CODES = frozenset({408, 429, 500, 502, 503, 504})
+#: Upper bound for a server-requested wait (RetryInfo.retryDelay on HTTP 429).
+_RETRY_AFTER_MAX_SECONDS = 60.0
+_RETRY_DELAY = re.compile(r"^\s*(\d+(?:\.\d+)?)s\s*$")
+
+
+def _server_retry_delay(details: object) -> float | None:
+    """Seconds the API asks us to wait, from a google.rpc.RetryInfo entry, if present.
+
+    Expected shape: ``{"error": {"details": [{"@type": ".../google.rpc.RetryInfo",
+    "retryDelay": "33s"}]}}``. Anything else returns None (caller falls back to exponential
+    backoff). The value is capped at ``_RETRY_AFTER_MAX_SECONDS``.
+    """
+    error = details.get("error") if isinstance(details, Mapping) else None
+    items = error.get("details") if isinstance(error, Mapping) else None
+    if not isinstance(items, Sequence) or isinstance(items, str):
+        return None
+    for item in items:
+        if not isinstance(item, Mapping):
+            continue
+        if not str(item.get("@type", "")).endswith("google.rpc.RetryInfo"):
+            continue
+        match = _RETRY_DELAY.match(str(item.get("retryDelay", "")))
+        if match:
+            return min(float(match.group(1)), _RETRY_AFTER_MAX_SECONDS)
+    return None
+
+
 _SAFETY_FINISH_REASONS = frozenset(
     {
         "SAFETY",
@@ -133,9 +169,13 @@ class GeminiLLMClient:
                 )
             except genai_errors.APIError as exc:
                 if exc.code in _TRANSIENT_HTTP_CODES and not last:
-                    self._backoff(attempt, f"http_{exc.code}")
+                    self._backoff(
+                        attempt, f"http_{exc.code}", server_delay=_server_retry_delay(exc.details)
+                    )
                     continue
-                raise LLMError(f"gemini api error: http {exc.code}") from None
+                raise LLMError(
+                    f"gemini api error: http {exc.code}", code=f"http_{exc.code}"
+                ) from None
             except Exception as exc:
                 if _is_timeout(exc):
                     if not last:
@@ -146,13 +186,17 @@ class GeminiLLMClient:
                     if not last:
                         self._backoff(attempt, "network")
                         continue
-                    raise LLMError("gemini network error") from None
-                raise LLMError(f"gemini client error: {type(exc).__name__}") from None
+                    raise LLMError("gemini network error", code="network") from None
+                raise LLMError(
+                    f"gemini client error: {type(exc).__name__}",
+                    code=f"client_{type(exc).__name__}",
+                ) from None
             return self._to_result(response, schema)
         raise LLMError("gemini retries exhausted")  # pragma: no cover
 
-    def _backoff(self, attempt: int, why: str) -> None:
-        delay = min(_BACKOFF_BASE_SECONDS * 2**attempt, _BACKOFF_MAX_SECONDS)
+    def _backoff(self, attempt: int, why: str, server_delay: float | None = None) -> None:
+        exponential = min(_BACKOFF_BASE_SECONDS * 2**attempt, _BACKOFF_MAX_SECONDS)
+        delay = max(exponential, server_delay) if server_delay is not None else exponential
         log.warning("gemini transient failure (%s); retrying in %.1fs", why, delay)
         time.sleep(delay)
 

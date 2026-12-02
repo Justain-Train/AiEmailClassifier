@@ -9,6 +9,23 @@ The frontend consumes **only** the HTTP API (API.md). It never imports ML or age
 Vite + React 18 + TypeScript (strict) · React Router · TanStack Query (all server state) · Recharts ·
 MSW (mock API) · Tailwind · Vitest + Testing Library · Playwright (E2E) · `openapi-typescript` for API types.
 
+**UI components: [affectUI](https://affectui.com) (PRD D-19, accepted 2026-12-02).** affectUI is not an npm
+package. Each component is a single `.tsx` file with its styles inside, added with the shadcn CLI or by copying the
+file. Rules for using it here:
+- Put the copied files in `frontend/src/components/ui/` and do not edit them. Our own components in `components/`
+  (LabelBadge, RiskBadge, …) wrap them, so a library update means re-copying a file, not merging edits.
+- **Use free (MIT) items only.** Using a Pro item needs a team decision and a purchased licence first.
+  Record each copied item and its version or date in `frontend/src/components/ui/README.md`.
+- Expected free mappings: Badge, Button, Card, Skeleton, Dialog, Text Field / Text Area. These still need
+  checking during FE-1, because which items are free is not confirmed. There is no plain Table, Tabs, Progress or
+  Alert, so use Data Table, Segmented Control, our own ConfidenceBar and Notification Stack, or plain elements.
+- Security rules still apply: email content is rendered as plain text. Before wrapping an affectUI component that
+  receives email-derived text, check that it never uses `dangerouslySetInnerHTML` or renders markdown or HTML.
+- Theming is done with affectUI's CSS variables, including dark mode. Tailwind stays for page layout. affectUI does
+  not need Tailwind, so the two don't conflict.
+- The install command was not visible on affectui.com when this was written, because the installation docs page
+  showed no content. Confirm it from the docs during FE-1 and write the command here.
+
 ## 2. Structure
 
 ```

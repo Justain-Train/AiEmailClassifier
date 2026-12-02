@@ -18,6 +18,7 @@ from agents.llm import (
     LLMTimeoutError,
 )
 from agents.prompts import PromptNotFoundError, load_prompt
+from agents.rubric import apply_risk_floor
 from agents.sanitize import new_nonce, truncate, wrap_untrusted
 from contracts.agents import (
     AgentName,
@@ -95,7 +96,8 @@ def _error_text(exc: Exception) -> str:
     if isinstance(exc, LLMSafetyBlockError):
         return f"llm_safety_block: {exc.reason}"
     if isinstance(exc, LLMError):
-        return f"llm_error: {type(exc).__name__}"
+        # `code` is set by the client from a fixed vocabulary and never echoes input.
+        return f"llm_error: {exc.code or type(exc).__name__}"
     if isinstance(exc, PromptNotFoundError):
         return "prompt_not_found"
     return f"unexpected_error: {type(exc).__name__}"
@@ -201,7 +203,10 @@ class Orchestrator:
             acc.rejected = last.rejected
             if last.all_dropped:
                 return None, self._meta(acc, "invalid_output", "all_evidence_ungrounded")
-            return last.result, self._meta(acc, "succeeded", None)
+            result, raised = apply_risk_floor(last.result)
+            if raised:
+                log.info("investigation risk raised to high by rubric (PRD D-15/D-22)")
+            return result, self._meta(acc, "succeeded", None)
         except Exception as exc:
             log.warning("investigation failed: %s", type(exc).__name__)
             return None, self._meta(acc, "failed", _error_text(exc))

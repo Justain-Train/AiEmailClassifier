@@ -173,6 +173,45 @@ def test_429_retried_then_succeeds(_no_sleep: list[float]) -> None:
     assert _no_sleep == [0.5, 1.0]
 
 
+def _rate_limited(retry_delay: str | None) -> genai_errors.APIError:
+    details: list[dict[str, Any]] = [{"@type": "type.googleapis.com/google.rpc.QuotaFailure"}]
+    if retry_delay is not None:
+        details.append(
+            {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": retry_delay}
+        )
+    payload = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "details": details}}
+    return genai_errors.ClientError(429, payload)
+
+
+def test_429_honours_server_retry_delay(_no_sleep: list[float]) -> None:
+    res, fake = _gen([_rate_limited("33s"), _rate_limited("1.5s"), _resp()])
+    assert res.parsed.headline == "h"
+    assert len(fake.models.calls) == 3
+    # max(exponential backoff, server delay)
+    assert _no_sleep == [33.0, 1.5]
+
+
+def test_429_server_retry_delay_is_capped(_no_sleep: list[float]) -> None:
+    _gen([_rate_limited("3600s"), _resp()])
+    assert _no_sleep == [llm_module._RETRY_AFTER_MAX_SECONDS]
+
+
+@pytest.mark.parametrize("delay", [None, "soon", "", "-5s", "12ms"])
+def test_429_without_usable_retry_delay_uses_backoff(
+    _no_sleep: list[float], delay: str | None
+) -> None:
+    _gen([_rate_limited(delay), _resp()])
+    assert _no_sleep == [0.5]
+
+
+@pytest.mark.parametrize(
+    "details",
+    [None, "x", [], {"error": "x"}, {"error": {"details": "x"}}, {"error": {"details": [1, "a"]}}],
+)
+def test_server_retry_delay_tolerates_odd_payloads(details: object) -> None:
+    assert llm_module._server_retry_delay(details) is None
+
+
 def test_429_exhausted() -> None:
     with pytest.raises(LLMError) as ei:
         _gen([_api_error(429)] * 3)
@@ -183,9 +222,10 @@ def test_429_exhausted() -> None:
 def test_400_not_retried() -> None:
     fake = _FakeClient([_api_error(400), _resp()])
     client = GeminiLLMClient(_settings(), fake)
-    with pytest.raises(LLMError):
+    with pytest.raises(LLMError) as ei:
         client.generate(system="S", user="U", schema=ExplanationResult)
     assert len(fake.models.calls) == 1
+    assert ei.value.code == "http_400"
 
 
 def test_network_error_retried() -> None:
@@ -198,6 +238,13 @@ def test_unknown_exception_wrapped_without_message() -> None:
     with pytest.raises(LLMError) as ei:
         _gen([RuntimeError("SECRETBODYTOKEN")])
     assert "SECRETBODYTOKEN" not in str(ei.value)
+    assert ei.value.code == "client_RuntimeError"
+
+
+def test_network_error_exhausted_has_code() -> None:
+    with pytest.raises(LLMError) as ei:
+        _gen([ConnectionError("x")] * 3)
+    assert ei.value.code == "network"
 
 
 def test_config_passed_to_sdk() -> None:
@@ -281,6 +328,16 @@ def test_live_smoke() -> None:
     outcome = Orchestrator(llm, cfg).run(email, pred, feats)
     assert outcome.investigation is not None, [r.error for r in outcome.runs]
     InvestigationResult.model_validate(outcome.investigation.model_dump())
+    # AG-4 acceptance: tokens and cost are recorded for every run.
+    for run in outcome.runs:
+        assert run.llm_model == cfg.llm_model
+        assert run.input_tokens > 0 and run.output_tokens > 0, run
+        assert run.cost_usd >= 0.0, run
+        print(
+            f"live smoke {run.agent}: status={run.status} attempts={run.attempts} "
+            f"in={run.input_tokens} out={run.output_tokens} cost_usd={run.cost_usd} "
+            f"latency_ms={run.latency_ms:.0f}"
+        )
 
 
 def test_thinking_tokens_count_as_output() -> None:

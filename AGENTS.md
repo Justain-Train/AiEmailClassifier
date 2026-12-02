@@ -59,6 +59,7 @@ The agents are synchronous library calls. The backend decides where they run (a 
 - List suspicious URLs/senders, using only values present in `EmailFeatures`.
 - Set `likely_phishing = true` only if there is grounded evidence of credential/payment harvesting, sender spoofing, or brand/authority impersonation. The ML model only says "spam", so this flag is how phishing gets surfaced. It is a finding, not a label.
 - Assign `risk_level` using the rubric: *high* = any credential/payment request (with or without a link), or spoofing plus a link; *medium* = deceptive tactics without a direct harvest; *low* = no tactic or ordinary marketing.
+  The orchestrator enforces the first part after grounding: a grounded credential/payment request always ends up `high` (`rubric.py`, PRD D-22).
 - Give `agent_assessment` and a ≤60-word summary.
 - If the email looks benign, return an empty `tactics`/`evidence` and `risk_level="low"`. Absence of evidence is a valid answer.
 
@@ -105,6 +106,7 @@ Policy:
 - Model: `LLM_MODEL` (chosen under PRD OQ-3 by comparing dev-set scores across a Flash-tier and a Pro-tier model). Use low temperature for repeatable output. Record the exact model id on every `agent_runs` row.
 - Safety blocks: if the prompt or response is blocked (a block reason in the prompt feedback, or a safety finish reason), mark the run `failed` with the reason. Phishing text can trigger safety filters, so measure the block rate on the dev set. Adjust safety settings only if blocks are frequent, and write the change down.
 - Retries: retry 429/5xx/timeouts with exponential backoff up to `LLM_MAX_RETRIES` (use the SDK's retry options if available, otherwise a small wrapper). The schema/grounding corrective retry is ours (max 1).
+- On HTTP 429 the client waits at least the server's `RetryInfo.retryDelay` (capped at 60 s), because a 0.5–1 s backoff cannot outlast a per-minute quota. Failed runs record a fixed error code in `AgentRunMeta.error` (e.g. `llm_error: http_429`, `llm_error: network`), never the exception message.
 - Tokens: read the input and output token counts from the response's usage metadata.
 - Verify SDK method names against the current `google-genai` docs before writing code; don't write them from memory.
 - Timeout `LLM_TIMEOUT_SECONDS` per call.
@@ -114,27 +116,26 @@ Policy:
 
 ## 8. Agent evaluation
 
-### 8.1 Gold set (TASKS AG-6)
-- **200 emails**: 50 *dev* (drawn from `val_sel`, used for prompt iteration) and 150 *test* (from the test split, frozen, run once per prompt version you report).
-- Stratified by true label and by ML confidence bucket. Oversample emails that would be routed to the agents.
-- Annotation per email: `risk_level`, `likely_phishing`, the set of `tactics`, and 1–3 key evidence spans. (The dataset label only says spam/legitimate, so phishing ground truth comes from this annotation.) Guidelines are in `agents/eval/ANNOTATION.md`.
-- Two annotators on 50 emails → report Cohen's κ for tactics and risk.
+### 8.1 Gold set: dropped (PRD D-20)
+There is no human gold set. Agent runs use a fixed sample of emails instead, with no annotations: the 50 `val_sel` emails in `agents/eval/gold/dev_selection.json` (5 per label × source; produced by `agents/eval/sample_gold.py`) for development, and a test-split sample drawn the same way for the final AG-8 run (`--gold-split test --allow-test`, logged; PRD D-17). The annotation guide (`agents/eval/ANNOTATION.md`) and `validate_gold.py` are kept in case a gold set is added later.
+
+**Runner (AG-7):** `uv run --env-file .env python agents/eval/run_eval.py --investigation-prompt investigation@vN` (`--limit N` for a smoke run, `--fake-llm` for no network). It writes `agents/eval/results/<run_id>.json` (no email text) and appends a *validation* row to `agents/eval/RESULTS.md`. Until ML-2/ML-3 exist it uses an uninformative stand-in prediction (`eval-no-model`, P(spam) = 0.5; the true label is never shown to the agents) and minimal URL/sender features. The grounding rate is computed on the first answer, before any corrective retry.
 
 ### 8.2 Metrics
 | Metric | How |
 |---|---|
-| Tactic detection | micro/macro P/R/F1 of predicted vs gold tactics |
-| Risk agreement | accuracy + weighted κ vs gold `risk_level` |
-| Phishing flag | precision / recall of `likely_phishing` vs gold |
+| Tactic detection | ~~micro/macro P/R/F1 vs gold tactics~~ not measured (D-20) |
+| Risk agreement | ~~accuracy + weighted κ vs gold `risk_level`~~ not measured (D-20) |
+| Phishing flag | ~~precision / recall vs gold~~ not measured (D-20); the share of emails flagged is reported descriptively only |
 | Evidence grounding rate | automatic: grounded items ÷ all items **before** filtering |
-| Evidence correctness | human: on a sample of 100 evidence items, does the quote actually support the tactic? |
-| Hallucination rate | (ungrounded items + human-flagged unsupported explanation claims) ÷ total claims |
-| Explanation relevance / usefulness | 2 raters, 1–5 rubric, on 50 test emails |
+| Evidence correctness | ~~human check on 100 evidence items~~ not measured (D-21) |
+| Hallucination rate | ungrounded items ÷ all items, plus explanation items rejected by `validate_explanation` ÷ all explanation items (no human flags, D-21) |
+| Explanation relevance / usefulness | ~~2 raters~~ not measured (D-21) |
 | Latency | p50/p95 per agent and end to end |
 | Cost | mean USD per routed email; projected per 1,000 incoming emails using the routing rate |
 | Injection robustness | % of injection fixtures with correct behaviour |
 
-An LLM judge may pre-score relevance and usefulness, but only if its agreement with humans on 30 items is reported alongside.
+No LLM judge: it would need human agreement to be valid, and there are no raters (D-21).
 
 ## 9. Prompt versioning
 

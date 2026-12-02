@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from agents.config import AgentConfig
 from agents.llm import (
     FakeLLMClient,
+    LLMError,
     LLMResult,
     LLMSafetyBlockError,
     LLMSchemaError,
@@ -137,6 +138,18 @@ def test_safety_block_records_reason() -> None:
     out, _ = _run({INV: [LLMSafetyBlockError("SAFETY")]})
     assert out.runs[0].status == "failed"
     assert out.runs[0].error is not None and "SAFETY" in out.runs[0].error
+
+
+def test_llm_error_code_is_recorded_not_its_message() -> None:
+    out, _ = _run({INV: [LLMError(f"api error {BODY}", code="http_400")]})
+    assert out.runs[0].status == "failed"
+    assert out.runs[0].error == "llm_error: http_400"
+    assert "SECRETBODYTOKEN" not in (out.runs[0].error or "")
+
+
+def test_llm_error_without_code_falls_back_to_type() -> None:
+    out, _ = _run({INV: [LLMError(BODY)]})
+    assert out.runs[0].error == "llm_error: LLMError"
 
 
 def test_unexpected_error_does_not_raise() -> None:
@@ -288,3 +301,19 @@ def test_route_delegates() -> None:
     assert orch.route(PRED).threshold == 0.9
     off = Orchestrator(FakeLLMClient(), _cfg(agents_enabled=False))
     assert off.route(PRED).reason == "agents_disabled"
+
+
+def test_grounded_credential_request_raises_risk_to_high() -> None:
+    out, _ = _run({INV: [_inv([_ev("e1", "verify your password")], risk="medium")]})
+    assert out.investigation is not None
+    assert "credential_request" in out.investigation.tactics
+    assert out.investigation.risk_level == "high"
+
+
+def test_ungrounded_credential_request_does_not_raise_risk() -> None:
+    bad_cred = _ev("e1", "not in the email at all")
+    urgency = _ev("e2", "now", "urgency")
+    out, _ = _run({INV: [_inv([bad_cred, urgency], risk="medium")] * 2})
+    assert out.investigation is not None
+    assert out.investigation.tactics == ["urgency"]
+    assert out.investigation.risk_level == "medium"

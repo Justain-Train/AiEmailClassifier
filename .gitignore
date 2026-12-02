@@ -9,6 +9,9 @@ data/processed/
 # Split index files ARE committed so everyone uses the same test set
 !data/splits/
 
+# Gold-set annotation packets contain email text (ANNOTATION.md §7-§8); never committed
+agents/eval/gold/work/
+
 # Model binaries (large). Metrics JSON in artifacts/metrics/ IS committed.
 artifacts/models/
 
