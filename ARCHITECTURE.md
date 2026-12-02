@@ -246,6 +246,11 @@ received → classified ──(run_agents=false)──────────�
                            "spam_recall_at_fpr_1pct": 0.0,
                            "latency_ms_p50": 0.0, "latency_ms_p95": 0.0 } } ] }
 
+// Optional per-run keys written by ML-5 (consumers must ignore unknown keys):
+//   "eval_subset": "all" | "sender_present", "train_macro_f1": 0.0, "routing_legit_threshold": 0.0,
+//   "held_out": { "summary": {...}, "sources": [ { "source": "...", "seen": {...}, "unseen": {...} } ] },
+//   "selection": { "metric": "spam_recall_at_fpr_1pct", "params": {...}, "grid": [...] }
+// leakage.json — ML-4 source probe + cross-source results (ml/reports/leakage.md); not served by the API
 // training_size.json — same run objects, multiple train_fraction / seed values
 // test_report.json  — final served model on test split; written once by ml final-test script
 // error_analysis.json — sampled FP/FN with category annotations
@@ -337,6 +342,12 @@ CREATE INDEX ON agent_runs (risk_level);
 
 All configuration comes from environment variables (see `.env.example`), loaded via `pydantic-settings` in
 each package. No secrets in code, config files or tests.
+
+`.env` is loaded **once, by the server entry point** (`app.main:app_factory` → `app.settings.load_env_file`): it
+finds the nearest `.env` from the working directory upwards and copies it into `os.environ` without overriding
+variables that are already set. That way `agents.config` and the google-genai SDK (`GEMINI_API_KEY`) see the same
+values as the backend. Library packages (`agents`, `ml`, `contracts`) never read `.env` themselves. In Docker,
+compose injects the variables and no `.env` is read in the container (PRD D-23).
 
 ## 8. Security
 

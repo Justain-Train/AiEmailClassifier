@@ -93,3 +93,73 @@ def row_hash(subject_clean: str, body_clean: str) -> str:
     """Dedup key and split-file key: SHA-256 of the casefolded cleaned subject and body."""
     key = f"{subject_clean.casefold()}\n{body_clean.casefold()}"
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
+
+
+# --- Corpus-artefact stripping (ML.md §2.3 item 2, TASKS ML-4) ------------------------------
+#
+# Applied ONLY to the model's TF-IDF input, never to stored text: row_hash, the split file and
+# the text given to the agents are unchanged. The rules come from the source probe's top terms
+# on the train split (`ml.scripts.leakage`, `ml/reports/leakage.md`). Bump ARTEFACT_VERSION on
+# any change; it is recorded in each model's config.
+
+ARTEFACT_VERSION = 2
+
+URL_TOKEN = " zzurl "
+EMAIL_TOKEN = " zzemail "
+
+_EMAIL_ADDR = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+_URL = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
+# Enron / Ling store URLs tokenised: "http : / / www . example . com / page"
+_SPACED_URL = re.compile(r"https?\s*:\s*/\s*/\s*[\w-]+(?:\s*[./?=&~-]\s*[\w-]+)*", re.IGNORECASE)
+_BARE_HOST = re.compile(
+    r"\b(?:[\w-]+\.)+(?:com|net|org|edu|gov|biz|info|mil|int|uk|de|nz|ie|au|ca|ru|jp|cn|br|nl)\b",
+    re.IGNORECASE,
+)
+_DIGITS = re.compile(r"\d+")
+# MIME boundaries (`_NextPart_000_...`) and list-footer separator lines (`______`).
+_MIME_AND_RULES = re.compile(r"\S*_nextpart_\S*|_{3,}|-{3,}|={3,}|\*{3,}", re.IGNORECASE)
+
+#: Tokens that identify a source corpus rather than spam vs legitimate. Matched as whole words.
+ARTEFACT_TERMS: tuple[str, ...] = (
+    # Enron (people, servers, places)
+    "enron", "ect", "hou", "vince", "kaminski", "louise", "daren", "houston", "corp",
+    # Nazario (collector's mailbox) and the Enron-spam collector
+    "jose", "monkey", "paliourg",
+    # SpamAssassin / CEAS mailing lists and their infrastructure
+    "xent", "fork", "spamassassin", "spambayes", "sourceforge", "listinfo", "mailman", "freshrpms",
+    "exmh", "razor", "opensuse", "uai", "massey", "rpm", "redhat", "linux ie", "ie rant",
+    # Leftover MIME / header fields
+    "content type", "content transfer encoding", "transfer encoding", "quoted printable",
+    "mime version", "charset", "utf", "iso", "date not supplied", "url", "text plain",
+    "text html", "multipart", "boundary", "content disposition", "nextpart",
+    # Month / weekday abbreviations (dates identify the era, hence the corpus; ML.md §2.3 item 3)
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+    "mon", "tue", "wed", "thu", "fri",
+    "january", "february", "april", "june", "july", "august", "september", "october",
+    "november", "december",
+    # Forwarded / quoted header residue (v2)
+    "original message", "forwarded by", "cc", "bcc",
+    # URL scheme / host fragments left over after tokenisation
+    "http", "https", "www", "com", "net", "org", "edu", "html", "htm", "php", "asp",
+)  # fmt: skip
+
+_ARTEFACT_RE = re.compile(
+    r"\b(?:"
+    + "|".join(
+        r"[\s:/_-]+".join(map(re.escape, t.split())) for t in sorted(ARTEFACT_TERMS, key=len)[::-1]
+    )
+    + r")\b",
+    re.IGNORECASE,
+)
+
+
+def strip_artefacts(text: str) -> str:
+    """Remove corpus fingerprints from model input text (see module notes above)."""
+    text = _EMAIL_ADDR.sub(EMAIL_TOKEN, text)
+    text = _URL.sub(URL_TOKEN, text)
+    text = _SPACED_URL.sub(URL_TOKEN, text)
+    text = _BARE_HOST.sub(URL_TOKEN, text)
+    text = _MIME_AND_RULES.sub(" ", text)
+    text = _DIGITS.sub(" ", text)
+    text = _ARTEFACT_RE.sub(" ", text)
+    return _WS.sub(" ", text).strip()

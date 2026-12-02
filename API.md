@@ -133,6 +133,9 @@ Agent runs log the prompt_version, tokens, cost and latency.
   The frontend service is added once `frontend/` has a Dockerfile.
 - Run locally without Docker: `docker compose up -d db`, `cd backend && uv run alembic upgrade head`, then
   `USE_MOCK_PREDICTOR=true USE_FAKE_LLM=true uv run uvicorn app.main:app_factory --factory --reload`.
+  `app_factory` loads the repo-root `.env` (searching upwards from the working directory) into the process
+  environment, so `LLM_MODEL`, `GEMINI_API_KEY` etc. reach the agents package too; variables already set in the
+  shell win (PRD D-23).
 - `routed_to_agents_pct` and `agent_failure_pct` are percentages (0–100). `agent_failure_pct` = routed emails
   whose status is `agent_failed` / routed emails. `avg_agent_latency_ms` is the mean latency of a single agent
   run. Empty DB → percentages are `0.0`, `avg_agent_latency_ms` is `null`.

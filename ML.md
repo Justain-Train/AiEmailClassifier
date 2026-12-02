@@ -53,6 +53,22 @@ When a corpus is mostly one class, the classifier can separate the classes by co
 4. **Cross-source check.** Train with one source held out and evaluate on it (e.g. hold out SpamAssassin, or hold out the phishing-only corpora to see whether phishing-type spam is still caught). Report the gap.
 5. Report the remaining risk in the final write-up as a limitation. Do not hide it.
 
+**Implementation (ML-4, `uv run python -m ml.scripts.leakage --config <a.yaml> --config <b.yaml>`):**
+- `ml.eval.leakage`: `source_probe` (per class, LR predicting the source corpus from the model's text input) and
+  `cross_source` (per source: its `val_sel` rows scored by a model trained on all of train vs one trained without
+  that source). Uses train and `val_sel` only; models are uncalibrated LR at threshold 0.5.
+- Output: `artifacts/metrics/leakage.json` and `ml/reports/leakage.md`, which is generated from the JSON (do not
+  edit by hand). The report includes the probe's top terms per source after stripping, which are the candidates for
+  the next rules version.
+- Stripping: `ml.data.clean.strip_artefacts` (`ARTEFACT_VERSION`), switched on per config with
+  `tfidf.strip_artefacts: true` (`ml/configs/lr_text_stripped.yaml`). It applies **only to the TF-IDF input**:
+  `row_hash`, the split file, stored text and agent input are unchanged, so split v1 stays frozen. Rules: email
+  addresses → `zzemail`; URLs (including Enron/Ling tokenised URLs and bare host names) → `zzurl`; digit runs, MIME
+  boundaries and separator lines removed; a whole-word blocklist of corpus names (Enron staff/servers, collectors'
+  mailboxes, mailing-list infrastructure), MIME/header field names and month/weekday names.
+- Topic vocabulary (`python`, `gas`, `linguistics`, …) is content and is not stripped, so the probe stays well above
+  chance; the held-out scores are the honest estimate for mail from a new source and must be cited with any score.
+
 ## 3. Cleaning & splitting
 
 - Normalise: unicode NFKC, strip HTML to text (keep the URLs from `href`), collapse whitespace, lowercase *only* for the TF-IDF input (agents get the original text).
@@ -104,6 +120,29 @@ When a corpus is mostly one class, the classifier can separate the classes by co
 - Hyperparameters are tuned on `val_sel` (or 5-fold CV inside train for the classical models). Grids stay small (≤ 12 configs per model).
 - Each experiment is one YAML in `ml/configs/` (e.g. `lr_text.yaml`). `python -m ml.scripts.train --config ...` → `artifacts/models/<model_version>/`.
 
+**Implementation (ML-5, `uv run python -m ml.scripts.run_experiments --suite comparison [--only logreg-text ...]`):**
+- Suite: `ml/configs/comparison.yaml`, built on `lr_text_stripped.yaml` (ML-4 stripping on). Grids are scored on
+  `val_sel` by spam recall at FPR ≤ 1 % (tie-break macro-F1); the selected config is calibrated on `val_cal`, gets its
+  own `T_legit`, and is written as an artifact with `version_tag: ml5`. `load_predictor` serves all three families.
+- Structured features for the models: `ml.features.vector` (`STRUCTURED_VERSION`), 18 columns in four groups (url,
+  sender, structure, lexicon) derived from `extract_features`. Sender features are 0 when there is no sender, with no
+  missingness flag. `combined` = TF-IDF ⊕ MaxAbs-scaled structured (sparse); for Random Forest, SVD-300(TF-IDF) ⊕
+  structured (dense).
+- Each run in `model_comparison.json` also records `train_macro_f1` (overfitting check), `routing_legit_threshold`,
+  `eval_subset`, `selection` (the grid) and `held_out`: per source, the **whole pipeline** (featurizer, model,
+  calibration, `T_legit`) refit without that source, with macro-F1 / spam recall on it and `spam_skips_agents`, the
+  share of its spam with P(legit) ≥ `T_legit` that the agents would never see. `ml/reports/model_comparison.md` is
+  generated from the JSON.
+- Caveat: Enron/Ling store URLs tokenised and Nazario bodies lost most links (§2.1), and Enron/Ling have no sender,
+  so URL and sender features are partly corpus-dependent too.
+- **Source-CV selection (step 4, `selection: source_cv`, `tag: scv`).** The ML-5 comparison showed that choosing
+  hyperparameters on `val_sel` favours settings that fit the known corpora (LR picked `C=10`, which generalised worse
+  to held-out corpora than `C=1`). Experiments with `selection: source_cv` instead pick the grid point with the best
+  pooled macro-F1 in **leave-one-source-out CV on the train split** (`ml.models.experiments.source_cv`): each train row
+  is predicted by a model fitted without its source. Only train rows are used, so the held-out evaluation on `val_sel`
+  stays free of selection bias. Grids may include TF-IDF settings as `tfidf.<field>` (e.g. `tfidf.min_df`).
+  This departs from "tuned on `val_sel`" above; recorded as PRD D-24 (*Proposed*).
+
 ## 6. Metrics (`ml/src/ml/eval/metrics.py`)
 
 Positive class = `spam`. Per class and overall: precision, recall, F1, accuracy, macro-F1, 2×2 confusion matrix, ROC-AUC, PR-AUC, plus:
@@ -136,7 +175,8 @@ Positive class = `spam`. Per class and overall: precision, recall, F1, accuracy,
 
 ## 10. Artifacts & versioning
 
-`model_version = {family}-{feature_set}-{YYYYMMDD}-{git_sha7}`
+`model_version = {family}-{feature_set}-{YYYYMMDD}-{git_sha7}[-{version_tag}]` (the optional `version_tag` from
+the config keeps two configs trained on the same day and commit apart, e.g. `-strip1`)
 
 ```
 artifacts/models/<model_version>/
@@ -155,13 +195,36 @@ artifacts/models/CURRENT -> <model_version>   # symlink; the served model
 - `relevant_features`: for LR, the top-k tokens and structured features by `coef × value` toward the predicted class that are **present in this email**. For the transformer, structured features only, with `contribution=None`.
 - `MockPredictor` (Phase 1): keyword rules, deterministic, `model_version="mock-0"`. Delivered in week 1 so that Dev 2 and Dev 3 are not blocked.
 
-## 12. Commands (to be created)
+**Implementation (ML-2 / ML-3):**
+- `ml.features.extract_features` (`features/structured.py`, `FEATURES_VERSION`) and `features/lexicons.py`
+  (`LEXICON_VERSION`). URLs are taken from the body only (`http(s)://` and `www.`), deduplicated; `num_urls` counts all
+  distinct URLs, `urls` keeps the first 50. Lexicon matches are whole-word, case-insensitive, returned in original case,
+  at most 20 per lexicon. `display_name_domain_mismatch` is True when the display name names a domain whose
+  registrable part differs from the sender's (`PayPal (paypal.com) <x@evil.ru>`); it is None without a sender domain.
+  Subdomain counting uses a small built-in list of two-label suffixes (`co.uk`, …), not the full public-suffix list.
+- `MockPredictor` (`inference/mock.py`): keyword/URL/sender rules, `model_version="mock-0"`, `family="mock"`.
+- `load_predictor(dir)` loads an LR artifact as `SklearnPredictor`; it raises if `model_info.json` is missing.
+  `relevant_features` are the top-10 tokens present in the email by `coef × tf-idf` toward the predicted label.
+- Training (`models/train.py`, config `configs/lr_text.yaml`): TF-IDF on subject + body capped at 20k characters,
+  `liblinear` LR, sigmoid calibration on `val_cal` over the frozen model, metrics and `T_legit` on `val_sel`.
+  `git_sha` gets a `-dirty` suffix if the working tree had uncommitted changes. Artifacts are never overwritten.
+- `ml/notebooks/01_train_lr_baseline.ipynb` walks through the same training step by step with plots (precision /
+  recall / F1, confusion matrix, threshold sweep, ROC / PR, reliability, FNR by source, routing). It writes nothing
+  and checks that it reproduces the official artifact's metrics.
+- `CURRENT` points at `logreg-text-20261202-c8510ff-ml5-scv` (LR, stripped text, C=1, min_df=3, chosen by
+  source-CV; best held-out macro-F1 0.902 in `ml/reports/generalization.md`), so the backend serves a real model
+  (BE-4). Chosen by the team on 2026-12-02 for the MVP; ML-8's formal write-up and the DistilBERT comparison (ML-6)
+  come after the MVP is connected end to end.
+
+## 12. Commands
 
 ```
 uv run python -m ml.scripts.inspect_data          # ML-0: MANIFEST.json + dataset report
 uv run python -m ml.scripts.prepare_data          # raw → processed + splits/v1.json
-uv run python -m ml.scripts.train --config ml/configs/lr_text.yaml
-uv run python -m ml.scripts.run_experiments --suite comparison|training_size
+uv run python -m ml.scripts.train --config ml/configs/lr_text.yaml [--set-current]   # ML-3
+uv run jupyter nbconvert --to notebook --execute --inplace ml/notebooks/01_train_lr_baseline.ipynb
+uv run python -m ml.scripts.leakage --config ml/configs/lr_text.yaml --config ml/configs/lr_text_stripped.yaml  # ML-4
+uv run python -m ml.scripts.run_experiments --suite comparison     # ML-5 (training_size: ML-7)
 uv run python -m ml.scripts.export_metrics        # → artifacts/metrics/*.json
 uv run python -m ml.scripts.final_test --model <version>   # test split; logged
 uv run pytest ml/tests

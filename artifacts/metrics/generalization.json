@@ -1,0 +1,1961 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-02T20:25:09.050708+00:00",
+  "git_sha": "c8510ff195d143bbb9cc7c885e42f2f8807672ec-dirty",
+  "split": "val_sel",
+  "is_placeholder": false,
+  "models": [
+    {
+      "step": "1. Baseline",
+      "label": "LR, text",
+      "source_file": "leakage.json",
+      "id": "lr_text",
+      "eval_subset": "all",
+      "calibrated": false,
+      "seen": {
+        "spam": {
+          "precision": 0.984820322180917,
+          "recall": 0.9940587867417136,
+          "f1": 0.9894179894179894
+        },
+        "legitimate": {
+          "precision": 0.9934819897084048,
+          "recall": 0.9833616298811545,
+          "f1": 0.9883959044368601
+        },
+        "macro_f1": 0.9889069469274248,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8785971223021583,
+          "recall": 0.9165103189493433,
+          "f1": 0.8971533516988063
+        },
+        "legitimate": {
+          "precision": 0.9048806555040969,
+          "recall": 0.8624787775891342,
+          "f1": 0.8831710709318498
+        },
+        "macro_f1": 0.890162211315328,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.603448275862069,
+      "nazario_held_out_spam_skips_agents": null,
+      "spam_skips_agents_held_out": null,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9947987380311364,
+            "spam_precision": 0.9926605504587156,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.9954001839926403,
+            "legit_precision": 0.9976708074534162,
+            "legit_recall": 0.9907478797224364,
+            "legit_f1": 0.9941972920696325,
+            "fpr_legitimate": 0.009252120277563608
+          },
+          "unseen": {
+            "macro_f1": 0.9237472175179957,
+            "spam_precision": 0.9180035650623886,
+            "spam_recall": 0.9501845018450185,
+            "spam_f1": 0.9338168631006346,
+            "legit_precision": 0.9346774193548387,
+            "legit_recall": 0.8936006168080185,
+            "legit_f1": 0.9136775719353567,
+            "fpr_legitimate": 0.1063993831919815
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.982745921942918,
+            "spam_precision": 0.9754716981132076,
+            "spam_recall": 0.988527724665392,
+            "spam_f1": 0.9819563152896487,
+            "legit_precision": 0.9895379250217959,
+            "legit_recall": 0.9776055124892334,
+            "legit_f1": 0.9835355285961872,
+            "fpr_legitimate": 0.02239448751076658
+          },
+          "unseen": {
+            "macro_f1": 0.8350626121006262,
+            "spam_precision": 0.7975567190226877,
+            "spam_recall": 0.8738049713193117,
+            "spam_f1": 0.833941605839416,
+            "legit_precision": 0.8755890669180019,
+            "legit_recall": 0.8001722652885443,
+            "legit_f1": 0.8361836183618362,
+            "fpr_legitimate": 0.19982773471145565
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.982936507936508,
+            "spam_precision": 0.9714285714285714,
+            "spam_recall": 0.9714285714285714,
+            "spam_f1": 0.9714285714285714,
+            "legit_precision": 0.9944444444444445,
+            "legit_recall": 0.9944444444444445,
+            "legit_f1": 0.9944444444444445,
+            "fpr_legitimate": 0.005555555555555556
+          },
+          "unseen": {
+            "macro_f1": 0.9317460317460318,
+            "spam_precision": 0.8857142857142857,
+            "spam_recall": 0.8857142857142857,
+            "spam_f1": 0.8857142857142857,
+            "legit_precision": 0.9777777777777777,
+            "legit_recall": 0.9777777777777777,
+            "legit_f1": 0.9777777777777777,
+            "fpr_legitimate": 0.022222222222222223
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9913793103448276,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.603448275862069,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 1.0,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9673717371737174,
+            "spam_precision": 0.9264705882352942,
+            "spam_recall": 0.984375,
+            "spam_f1": 0.9545454545454546,
+            "legit_precision": 0.9933110367892977,
+            "legit_recall": 0.9674267100977199,
+            "legit_f1": 0.9801980198019802,
+            "fpr_legitimate": 0.03257328990228013
+          },
+          "unseen": {
+            "macro_f1": 0.9111306061625728,
+            "spam_precision": 0.8012820512820513,
+            "spam_recall": 0.9765625,
+            "spam_f1": 0.8802816901408451,
+            "legit_precision": 0.989247311827957,
+            "legit_recall": 0.8990228013029316,
+            "legit_f1": 0.9419795221843004,
+            "fpr_legitimate": 0.10097719869706841
+          }
+        }
+      ]
+    },
+    {
+      "step": "2. Fingerprints stripped",
+      "label": "LR, text, stripped",
+      "source_file": "leakage.json",
+      "id": "lr_text_stripped",
+      "eval_subset": "all",
+      "calibrated": false,
+      "seen": {
+        "spam": {
+          "precision": 0.9792505419634562,
+          "recall": 0.9887429643527205,
+          "f1": 0.9839738602769565
+        },
+        "legitimate": {
+          "precision": 0.9876458476321208,
+          "recall": 0.9772495755517827,
+          "f1": 0.9824202082266599
+        },
+        "macro_f1": 0.9831970342518082,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8885560215698023,
+          "recall": 0.9274546591619762,
+          "f1": 0.9075887392900857
+        },
+        "legitimate": {
+          "precision": 0.9172905525846702,
+          "recall": 0.8736842105263158,
+          "f1": 0.8949565217391304
+        },
+        "macro_f1": 0.901272630514608,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.5689655172413793,
+      "nazario_held_out_spam_skips_agents": null,
+      "spam_skips_agents_held_out": null,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9916718901361901,
+            "spam_precision": 0.9872262773722628,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.9926605504587156,
+            "legit_precision": 0.9976544175136826,
+            "legit_recall": 0.9838087895142636,
+            "legit_f1": 0.9906832298136646,
+            "fpr_legitimate": 0.016191210485736313
+          },
+          "unseen": {
+            "macro_f1": 0.9500761597475937,
+            "spam_precision": 0.9333722969023963,
+            "spam_recall": 0.9821648216482165,
+            "spam_f1": 0.9571471381480372,
+            "legit_precision": 0.9760726072607261,
+            "legit_recall": 0.9121048573631457,
+            "legit_f1": 0.9430051813471503,
+            "fpr_legitimate": 0.08789514263685427
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.977746581878022,
+            "spam_precision": 0.9725118483412323,
+            "spam_recall": 0.9808795411089866,
+            "spam_f1": 0.9766777724892908,
+            "legit_precision": 0.9826388888888888,
+            "legit_recall": 0.9750215331610681,
+            "legit_f1": 0.9788153912667531,
+            "fpr_legitimate": 0.024978466838931956
+          },
+          "unseen": {
+            "macro_f1": 0.8368316942296761,
+            "spam_precision": 0.8057040998217468,
+            "spam_recall": 0.864244741873805,
+            "spam_f1": 0.8339483394833949,
+            "legit_precision": 0.8691244239631336,
+            "legit_recall": 0.8122308354866494,
+            "legit_f1": 0.8397150489759573,
+            "fpr_legitimate": 0.18776916451335057
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9568429081857963,
+            "spam_precision": 0.9411764705882353,
+            "spam_recall": 0.9142857142857143,
+            "spam_f1": 0.927536231884058,
+            "legit_precision": 0.9834254143646409,
+            "legit_recall": 0.9888888888888889,
+            "legit_f1": 0.9861495844875346,
+            "fpr_legitimate": 0.011111111111111112
+          },
+          "unseen": {
+            "macro_f1": 0.9317460317460318,
+            "spam_precision": 0.8857142857142857,
+            "spam_recall": 0.8857142857142857,
+            "spam_f1": 0.8857142857142857,
+            "legit_precision": 0.9777777777777777,
+            "legit_recall": 0.9777777777777777,
+            "legit_f1": 0.9777777777777777,
+            "fpr_legitimate": 0.022222222222222223
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9568965517241379,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.5689655172413793,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9919028340080972,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9486649151247508,
+            "spam_precision": 0.8920863309352518,
+            "spam_recall": 0.96875,
+            "spam_f1": 0.9288389513108615,
+            "legit_precision": 0.9864864864864865,
+            "legit_recall": 0.9511400651465798,
+            "legit_f1": 0.9684908789386402,
+            "fpr_legitimate": 0.048859934853420196
+          },
+          "unseen": {
+            "macro_f1": 0.8934084783141387,
+            "spam_precision": 0.7735849056603774,
+            "spam_recall": 0.9609375,
+            "spam_f1": 0.8571428571428571,
+            "legit_precision": 0.9818840579710145,
+            "legit_recall": 0.8827361563517915,
+            "legit_f1": 0.9296740994854202,
+            "fpr_legitimate": 0.11726384364820847
+          }
+        }
+      ]
+    },
+    {
+      "step": "3. Model comparison",
+      "id": "logreg-text-20261202-c8510ff-ml5",
+      "label": "logreg, text",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.9835760768515649,
+          "recall": 0.9924953095684803,
+          "f1": 0.9880155642023346
+        },
+        "legitimate": {
+          "precision": 0.9917695473251029,
+          "recall": 0.9820033955857386,
+          "f1": 0.9868623101859751
+        },
+        "macro_f1": 0.9874389371941549,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8874761602034329,
+          "recall": 0.8730456535334584,
+          "f1": 0.880201765447667
+        },
+        "legitimate": {
+          "precision": 0.8645311978645311,
+          "recall": 0.8797962648556876,
+          "f1": 0.8720969370582295
+        },
+        "macro_f1": 0.8761493512529483,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.5517241379310345,
+      "nazario_held_out_spam_skips_agents": 0.4396551724137931,
+      "spam_skips_agents_held_out": 0.058161350844277676,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9937569770355857,
+            "spam_precision": 0.9908424908424909,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.9944852941176471,
+            "legit_precision": 0.9976653696498055,
+            "legit_recall": 0.9884348496530455,
+            "legit_f1": 0.9930286599535244,
+            "fpr_legitimate": 0.01156515034695451,
+            "spam_skips_agents": 0.0012300123001230013
+          },
+          "unseen": {
+            "macro_f1": 0.8823956665734929,
+            "spam_precision": 0.9262948207171314,
+            "spam_recall": 0.8579335793357934,
+            "spam_f1": 0.8908045977011494,
+            "legit_precision": 0.8369795342272407,
+            "legit_recall": 0.9144178874325366,
+            "legit_f1": 0.8739867354458364,
+            "fpr_legitimate": 0.08558211256746338,
+            "spam_skips_agents": 0.008610086100861008
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.9850103390811091,
+            "spam_precision": 0.9819219790675547,
+            "spam_recall": 0.9866156787762906,
+            "spam_f1": 0.9842632331902719,
+            "legit_precision": 0.9878892733564014,
+            "legit_recall": 0.983634797588286,
+            "legit_f1": 0.9857574449719465,
+            "fpr_legitimate": 0.01636520241171404,
+            "spam_skips_agents": 0.010516252390057362
+          },
+          "unseen": {
+            "macro_f1": 0.8545364910755516,
+            "spam_precision": 0.8188214599824098,
+            "spam_recall": 0.890057361376673,
+            "spam_f1": 0.852954649564819,
+            "legit_precision": 0.8925233644859814,
+            "legit_recall": 0.8225667527993109,
+            "legit_f1": 0.8561183325862842,
+            "fpr_legitimate": 0.17743324720068906,
+            "spam_skips_agents": 0.1089866156787763
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.982936507936508,
+            "spam_precision": 0.9714285714285714,
+            "spam_recall": 0.9714285714285714,
+            "spam_f1": 0.9714285714285714,
+            "legit_precision": 0.9944444444444445,
+            "legit_recall": 0.9944444444444445,
+            "legit_f1": 0.9944444444444445,
+            "fpr_legitimate": 0.005555555555555556,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9488095238095238,
+            "spam_precision": 0.9142857142857143,
+            "spam_recall": 0.9142857142857143,
+            "spam_f1": 0.9142857142857143,
+            "legit_precision": 0.9833333333333333,
+            "legit_recall": 0.9833333333333333,
+            "legit_f1": 0.9833333333333333,
+            "fpr_legitimate": 0.016666666666666666,
+            "spam_skips_agents": 0.08571428571428572
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9655172413793104,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.008620689655172414
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.5517241379310345,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.4396551724137931
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 1.0,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9919028340080972,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9465128860908912,
+            "spam_precision": 0.875,
+            "spam_recall": 0.984375,
+            "spam_f1": 0.9264705882352942,
+            "legit_precision": 0.993127147766323,
+            "legit_recall": 0.9413680781758957,
+            "legit_f1": 0.9665551839464883,
+            "fpr_legitimate": 0.05863192182410423,
+            "spam_skips_agents": 0.0078125
+          },
+          "unseen": {
+            "macro_f1": 0.9038076511615398,
+            "spam_precision": 0.7861635220125787,
+            "spam_recall": 0.9765625,
+            "spam_f1": 0.8710801393728222,
+            "legit_precision": 0.9891304347826086,
+            "legit_recall": 0.8892508143322475,
+            "legit_f1": 0.9365351629502573,
+            "fpr_legitimate": 0.11074918566775244,
+            "spam_skips_agents": 0.0234375
+          }
+        }
+      ]
+    },
+    {
+      "step": "3. Model comparison",
+      "id": "logreg-combined-20261202-c8510ff-ml5",
+      "label": "logreg, combined",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.985687616677038,
+          "recall": 0.9906191369606003,
+          "f1": 0.9881472239550843
+        },
+        "legitimate": {
+          "precision": 0.9897575964493001,
+          "recall": 0.9843803056027165,
+          "f1": 0.9870616275110657
+        },
+        "macro_f1": 0.9876044257330749,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8709155613070204,
+          "recall": 0.841776110068793,
+          "f1": 0.8560979487994912
+        },
+        "legitimate": {
+          "precision": 0.8342070773263434,
+          "recall": 0.864516129032258,
+          "f1": 0.849091212272803
+        },
+        "macro_f1": 0.8525945805361471,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.5431034482758621,
+      "nazario_held_out_spam_skips_agents": 0.4051724137931034,
+      "spam_skips_agents_held_out": 0.07348342714196372,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9954929603525451,
+            "spam_precision": 0.9938763012859767,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.996011046333231,
+            "legit_precision": 0.9976744186046511,
+            "legit_recall": 0.992289899768697,
+            "legit_f1": 0.9949748743718593,
+            "fpr_legitimate": 0.007710100231303007,
+            "spam_skips_agents": 0.0012300123001230013
+          },
+          "unseen": {
+            "macro_f1": 0.859039357999712,
+            "spam_precision": 0.920997920997921,
+            "spam_recall": 0.8173431734317343,
+            "spam_f1": 0.8660801564027371,
+            "legit_precision": 0.7993243243243243,
+            "legit_recall": 0.9121048573631457,
+            "legit_f1": 0.851998559596687,
+            "fpr_legitimate": 0.08789514263685427,
+            "spam_skips_agents": 0.08241082410824108
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.9854665185002264,
+            "spam_precision": 0.9810246679316889,
+            "spam_recall": 0.988527724665392,
+            "spam_f1": 0.9847619047619047,
+            "legit_precision": 0.98959236773634,
+            "legit_recall": 0.9827734711455641,
+            "legit_f1": 0.986171132238548,
+            "fpr_legitimate": 0.017226528854435832,
+            "spam_skips_agents": 0.004780114722753346
+          },
+          "unseen": {
+            "macro_f1": 0.8219300757876713,
+            "spam_precision": 0.7817083692838654,
+            "spam_recall": 0.8661567877629063,
+            "spam_f1": 0.8217687074829932,
+            "legit_precision": 0.8664122137404581,
+            "legit_recall": 0.7820844099913867,
+            "legit_f1": 0.8220914440923495,
+            "fpr_legitimate": 0.21791559000861327,
+            "spam_skips_agents": 0.04206500956022945
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9746949664561183,
+            "spam_precision": 0.9444444444444444,
+            "spam_recall": 0.9714285714285714,
+            "spam_f1": 0.9577464788732394,
+            "legit_precision": 0.994413407821229,
+            "legit_recall": 0.9888888888888889,
+            "legit_f1": 0.9916434540389972,
+            "fpr_legitimate": 0.011111111111111112,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9257511223667549,
+            "spam_precision": 0.8421052631578947,
+            "spam_recall": 0.9142857142857143,
+            "spam_f1": 0.8767123287671232,
+            "legit_precision": 0.9830508474576272,
+            "legit_recall": 0.9666666666666667,
+            "legit_f1": 0.9747899159663865,
+            "fpr_legitimate": 0.03333333333333333,
+            "spam_skips_agents": 0.08571428571428572
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9137931034482759,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.05172413793103448
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.5431034482758621,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.4051724137931034
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 1.0,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9878542510121457,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9512647512821789,
+            "spam_precision": 0.8985507246376812,
+            "spam_recall": 0.96875,
+            "spam_f1": 0.9323308270676691,
+            "legit_precision": 0.9865319865319865,
+            "legit_recall": 0.9543973941368078,
+            "legit_f1": 0.9701986754966887,
+            "fpr_legitimate": 0.04560260586319218,
+            "spam_skips_agents": 0.015625
+          },
+          "unseen": {
+            "macro_f1": 0.9037231949636042,
+            "spam_precision": 0.8194444444444444,
+            "spam_recall": 0.921875,
+            "spam_f1": 0.8676470588235294,
+            "legit_precision": 0.9656357388316151,
+            "legit_recall": 0.9153094462540716,
+            "legit_f1": 0.939799331103679,
+            "fpr_legitimate": 0.08469055374592833,
+            "spam_skips_agents": 0.046875
+          }
+        }
+      ]
+    },
+    {
+      "step": "3. Model comparison",
+      "id": "mnb-text-20261202-c8510ff-ml5",
+      "label": "mnb, text",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.9892131979695431,
+          "recall": 0.9749843652282677,
+          "f1": 0.9820472440944882
+        },
+        "legitimate": {
+          "precision": 0.9732530926111669,
+          "recall": 0.9884550084889644,
+          "f1": 0.9807951482479784
+        },
+        "macro_f1": 0.9814211961712334,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.9341857841293719,
+          "recall": 0.776735459662289,
+          "f1": 0.8482158101417108
+        },
+        "legitimate": {
+          "precision": 0.7950631458094145,
+          "recall": 0.9405772495755518,
+          "f1": 0.861720329755794
+        },
+        "macro_f1": 0.8549680699487524,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.4051724137931034,
+      "nazario_held_out_spam_skips_agents": 0.1896551724137931,
+      "spam_skips_agents_held_out": 0.0565978736710444,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9934138349904589,
+            "spam_precision": 0.9926425505824648,
+            "spam_recall": 0.9956949569495694,
+            "spam_f1": 0.9941664108074916,
+            "legit_precision": 0.9945820433436533,
+            "legit_recall": 0.9907478797224364,
+            "legit_f1": 0.9926612591734261,
+            "fpr_legitimate": 0.009252120277563608,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9009840619230705,
+            "spam_precision": 0.9454061251664447,
+            "spam_recall": 0.8733087330873309,
+            "spam_f1": 0.907928388746803,
+            "legit_precision": 0.8550316678395496,
+            "legit_recall": 0.9367771781033153,
+            "legit_f1": 0.8940397350993378,
+            "fpr_legitimate": 0.06322282189668466,
+            "spam_skips_agents": 0.011685116851168511
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.972221884063862,
+            "spam_precision": 0.9900497512437811,
+            "spam_recall": 0.9512428298279159,
+            "spam_f1": 0.9702584105314481,
+            "legit_precision": 0.9575707154742097,
+            "legit_recall": 0.9913867355727821,
+            "legit_f1": 0.9741853575962759,
+            "fpr_legitimate": 0.008613264427217916,
+            "spam_skips_agents": 0.008604206500956023
+          },
+          "unseen": {
+            "macro_f1": 0.7746606606606606,
+            "spam_precision": 0.9048295454545454,
+            "spam_recall": 0.6089866156787763,
+            "spam_f1": 0.728,
+            "legit_precision": 0.7278775781769794,
+            "legit_recall": 0.94229112833764,
+            "legit_f1": 0.8213213213213213,
+            "fpr_legitimate": 0.05770887166236004,
+            "spam_skips_agents": 0.121414913957935
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9463036963036963,
+            "spam_precision": 0.967741935483871,
+            "spam_recall": 0.8571428571428571,
+            "spam_f1": 0.9090909090909091,
+            "legit_precision": 0.9728260869565217,
+            "legit_recall": 0.9944444444444445,
+            "legit_f1": 0.9835164835164835,
+            "fpr_legitimate": 0.005555555555555556,
+            "spam_skips_agents": 0.02857142857142857
+          },
+          "unseen": {
+            "macro_f1": 0.8450450450450451,
+            "spam_precision": 0.88,
+            "spam_recall": 0.6285714285714286,
+            "spam_f1": 0.7333333333333333,
+            "legit_precision": 0.9315789473684211,
+            "legit_recall": 0.9833333333333333,
+            "legit_f1": 0.9567567567567568,
+            "fpr_legitimate": 0.016666666666666666,
+            "spam_skips_agents": 0.2
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9396551724137931,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.4051724137931034,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.1896551724137931
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9838056680161943,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9449004407964736,
+            "spam_precision": 0.9153846153846154,
+            "spam_recall": 0.9296875,
+            "spam_f1": 0.9224806201550387,
+            "legit_precision": 0.9704918032786886,
+            "legit_recall": 0.9641693811074918,
+            "legit_f1": 0.9673202614379085,
+            "fpr_legitimate": 0.035830618892508145,
+            "spam_skips_agents": 0.0390625
+          },
+          "unseen": {
+            "macro_f1": 0.9025295025643579,
+            "spam_precision": 0.8333333333333334,
+            "spam_recall": 0.8984375,
+            "spam_f1": 0.8646616541353384,
+            "legit_precision": 0.9562289562289562,
+            "legit_recall": 0.9250814332247557,
+            "legit_f1": 0.9403973509933775,
+            "fpr_legitimate": 0.0749185667752443,
+            "spam_skips_agents": 0.0390625
+          }
+        }
+      ]
+    },
+    {
+      "step": "3. Model comparison",
+      "id": "random_forest-metadata-20261202-c8510ff-ml5",
+      "label": "random_forest, metadata (sender subset)",
+      "source_file": "model_comparison.json",
+      "eval_subset": "sender_present",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.9617803580067731,
+          "recall": 0.9530201342281879,
+          "f1": 0.9573802070792199
+        },
+        "legitimate": {
+          "precision": 0.9396179913739988,
+          "recall": 0.9507481296758105,
+          "f1": 0.9451502943910753
+        },
+        "macro_f1": 0.9512652507351476,
+        "n": 3690
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.6943919344675489,
+          "recall": 0.5282837967401726,
+          "f1": 0.6000544514021237
+        },
+        "legitimate": {
+          "precision": 0.5320970042796006,
+          "recall": 0.6976309226932669,
+          "f1": 0.6037226868087402
+        },
+        "macro_f1": 0.6018885691054319,
+        "n": 3690
+      },
+      "nazario_held_out_spam_recall": 0.1896551724137931,
+      "nazario_held_out_spam_skips_agents": 0.28448275862068967,
+      "spam_skips_agents_held_out": 0.040268456375838924,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9697513830391211,
+            "spam_precision": 0.9616076784643072,
+            "spam_recall": 0.9858548585485855,
+            "spam_f1": 0.9735803218949286,
+            "legit_precision": 0.981687898089172,
+            "legit_recall": 0.9506553585196608,
+            "legit_f1": 0.9659224441833137,
+            "fpr_legitimate": 0.04934464148033924,
+            "spam_skips_agents": 0.0006150061500615006
+          },
+          "unseen": {
+            "macro_f1": 0.5839422551974911,
+            "spam_precision": 0.6543674698795181,
+            "spam_recall": 0.534440344403444,
+            "spam_f1": 0.5883547731888964,
+            "legit_precision": 0.5253918495297806,
+            "legit_recall": 0.646106399383192,
+            "legit_f1": 0.5795297372060858,
+            "fpr_legitimate": 0.353893600616808,
+            "spam_skips_agents": 0.01968019680196802
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.6810344827586207,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.04310344827586207
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.1896551724137931,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.28448275862068967
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 216,
+          "n_spam": 216,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9537037037037037,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.009259259259259259
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.7777777777777778,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.013888888888888888
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.8772323626124796,
+            "spam_precision": 0.8695652173913043,
+            "spam_recall": 0.78125,
+            "spam_f1": 0.823045267489712,
+            "legit_precision": 0.9125,
+            "legit_recall": 0.9511400651465798,
+            "legit_f1": 0.9314194577352473,
+            "fpr_legitimate": 0.048859934853420196,
+            "spam_skips_agents": 0.015625
+          },
+          "unseen": {
+            "macro_f1": 0.6358075440674003,
+            "spam_precision": 0.6231884057971014,
+            "spam_recall": 0.3359375,
+            "spam_f1": 0.4365482233502538,
+            "legit_precision": 0.76775956284153,
+            "legit_recall": 0.9153094462540716,
+            "legit_f1": 0.8350668647845468,
+            "fpr_legitimate": 0.08469055374592833,
+            "spam_skips_agents": 0.125
+          }
+        }
+      ]
+    },
+    {
+      "step": "3. Model comparison",
+      "id": "random_forest-combined-20261202-c8510ff-ml5",
+      "label": "random_forest, combined",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.978584729981378,
+          "recall": 0.9859287054409006,
+          "f1": 0.9822429906542056
+        },
+        "legitimate": {
+          "precision": 0.984594317014721,
+          "recall": 0.9765704584040747,
+          "f1": 0.9805659734060689
+        },
+        "macro_f1": 0.9814044820301373,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8362874637447631,
+          "recall": 0.8114446529080676,
+          "f1": 0.8236787811458499
+        },
+        "legitimate": {
+          "precision": 0.8016447368421052,
+          "recall": 0.8275042444821732,
+          "f1": 0.8143692564745196
+        },
+        "macro_f1": 0.8190240188101847,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.6551724137931034,
+      "nazario_held_out_spam_skips_agents": 0.14655172413793102,
+      "spam_skips_agents_held_out": 0.10600375234521577,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9913255991984058,
+            "spam_precision": 0.9872185027388922,
+            "spam_recall": 0.997539975399754,
+            "spam_f1": 0.9923524013459774,
+            "legit_precision": 0.996875,
+            "legit_recall": 0.9838087895142636,
+            "legit_f1": 0.9902987970508343,
+            "fpr_legitimate": 0.016191210485736313,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.8175656362366805,
+            "spam_precision": 0.9015429831006613,
+            "spam_recall": 0.7546125461254612,
+            "spam_f1": 0.821560093739538,
+            "legit_precision": 0.7445582586427657,
+            "legit_recall": 0.8966846569005397,
+            "legit_f1": 0.813571178733823,
+            "fpr_legitimate": 0.10331534309946029,
+            "spam_skips_agents": 0.14944649446494465
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.9722991592855439,
+            "spam_precision": 0.9659413434247871,
+            "spam_recall": 0.9760994263862333,
+            "spam_f1": 0.9709938183547313,
+            "legit_precision": 0.9782608695652174,
+            "legit_recall": 0.9689922480620154,
+            "legit_f1": 0.9736045002163566,
+            "fpr_legitimate": 0.031007751937984496,
+            "spam_skips_agents": 0.010516252390057362
+          },
+          "unseen": {
+            "macro_f1": 0.7835408299411961,
+            "spam_precision": 0.7281475541299118,
+            "spam_recall": 0.8680688336520076,
+            "spam_f1": 0.7919755778456171,
+            "legit_precision": 0.85625,
+            "legit_recall": 0.7080103359173127,
+            "legit_f1": 0.7751060820367751,
+            "fpr_legitimate": 0.29198966408268734,
+            "spam_skips_agents": 0.06118546845124283
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9915649888187061,
+            "spam_precision": 0.9722222222222222,
+            "spam_recall": 1.0,
+            "spam_f1": 0.9859154929577465,
+            "legit_precision": 1.0,
+            "legit_recall": 0.9944444444444445,
+            "legit_f1": 0.9972144846796658,
+            "fpr_legitimate": 0.005555555555555556,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9510324931673246,
+            "spam_precision": 0.8717948717948718,
+            "spam_recall": 0.9714285714285714,
+            "spam_f1": 0.918918918918919,
+            "legit_precision": 0.9943181818181818,
+            "legit_recall": 0.9722222222222222,
+            "legit_f1": 0.9831460674157303,
+            "fpr_legitimate": 0.027777777777777776,
+            "spam_skips_agents": 0.0
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9137931034482759,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.017241379310344827
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.6551724137931034,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.14655172413793102
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 1.0,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9919028340080972,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9534756431308156,
+            "spam_precision": 0.9172932330827067,
+            "spam_recall": 0.953125,
+            "spam_f1": 0.9348659003831418,
+            "legit_precision": 0.9801324503311258,
+            "legit_recall": 0.9641693811074918,
+            "legit_f1": 0.9720853858784894,
+            "fpr_legitimate": 0.035830618892508145,
+            "spam_skips_agents": 0.015625
+          },
+          "unseen": {
+            "macro_f1": 0.8555822125894977,
+            "spam_precision": 0.7777777777777778,
+            "spam_recall": 0.8203125,
+            "spam_f1": 0.7984790874524715,
+            "legit_precision": 0.9233333333333333,
+            "legit_recall": 0.9022801302931596,
+            "legit_f1": 0.9126853377265239,
+            "fpr_legitimate": 0.09771986970684039,
+            "spam_skips_agents": 0.109375
+          }
+        }
+      ]
+    },
+    {
+      "step": "4. Selected by dataset CV",
+      "id": "logreg-text-20261202-c8510ff-ml5-scv",
+      "label": "logreg, text (C=1.0, min_df=3)",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.9792505419634562,
+          "recall": 0.9887429643527205,
+          "f1": 0.9839738602769565
+        },
+        "legitimate": {
+          "precision": 0.9876458476321208,
+          "recall": 0.9772495755517827,
+          "f1": 0.9824202082266599
+        },
+        "macro_f1": 0.9831970342518082,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.888622754491018,
+          "recall": 0.9280800500312696,
+          "f1": 0.9079229122055674
+        },
+        "legitimate": {
+          "precision": 0.9179450588655013,
+          "recall": 0.8736842105263158,
+          "f1": 0.89526791927627
+        },
+        "macro_f1": 0.9015954157409187,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.5862068965517241,
+      "nazario_held_out_spam_skips_agents": 0.3275862068965517,
+      "spam_skips_agents_held_out": 0.05128205128205128,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9916718901361901,
+            "spam_precision": 0.9872262773722628,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.9926605504587156,
+            "legit_precision": 0.9976544175136826,
+            "legit_recall": 0.9838087895142636,
+            "legit_f1": 0.9906832298136646,
+            "fpr_legitimate": 0.016191210485736313,
+            "spam_skips_agents": 0.0006150061500615006
+          },
+          "unseen": {
+            "macro_f1": 0.9500761597475937,
+            "spam_precision": 0.9333722969023963,
+            "spam_recall": 0.9821648216482165,
+            "spam_f1": 0.9571471381480372,
+            "legit_precision": 0.9760726072607261,
+            "legit_recall": 0.9121048573631457,
+            "legit_f1": 0.9430051813471503,
+            "fpr_legitimate": 0.08789514263685427,
+            "spam_skips_agents": 0.006150061500615006
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.977746581878022,
+            "spam_precision": 0.9725118483412323,
+            "spam_recall": 0.9808795411089866,
+            "spam_f1": 0.9766777724892908,
+            "legit_precision": 0.9826388888888888,
+            "legit_recall": 0.9750215331610681,
+            "legit_f1": 0.9788153912667531,
+            "fpr_legitimate": 0.024978466838931956,
+            "spam_skips_agents": 0.009560229445506692
+          },
+          "unseen": {
+            "macro_f1": 0.8368316942296761,
+            "spam_precision": 0.8057040998217468,
+            "spam_recall": 0.864244741873805,
+            "spam_f1": 0.8339483394833949,
+            "legit_precision": 0.8691244239631336,
+            "legit_recall": 0.8122308354866494,
+            "legit_f1": 0.8397150489759573,
+            "fpr_legitimate": 0.18776916451335057,
+            "spam_skips_agents": 0.10420650095602295
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9568429081857963,
+            "spam_precision": 0.9411764705882353,
+            "spam_recall": 0.9142857142857143,
+            "spam_f1": 0.927536231884058,
+            "legit_precision": 0.9834254143646409,
+            "legit_recall": 0.9888888888888889,
+            "legit_f1": 0.9861495844875346,
+            "fpr_legitimate": 0.011111111111111112,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9317460317460318,
+            "spam_precision": 0.8857142857142857,
+            "spam_recall": 0.8857142857142857,
+            "spam_f1": 0.8857142857142857,
+            "legit_precision": 0.9777777777777777,
+            "legit_recall": 0.9777777777777777,
+            "legit_f1": 0.9777777777777777,
+            "fpr_legitimate": 0.022222222222222223,
+            "spam_skips_agents": 0.08571428571428572
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9568965517241379,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.017241379310344827
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.5862068965517241,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.3275862068965517
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9919028340080972,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9486649151247508,
+            "spam_precision": 0.8920863309352518,
+            "spam_recall": 0.96875,
+            "spam_f1": 0.9288389513108615,
+            "legit_precision": 0.9864864864864865,
+            "legit_recall": 0.9511400651465798,
+            "legit_f1": 0.9684908789386402,
+            "fpr_legitimate": 0.048859934853420196,
+            "spam_skips_agents": 0.015625
+          },
+          "unseen": {
+            "macro_f1": 0.8934084783141387,
+            "spam_precision": 0.7735849056603774,
+            "spam_recall": 0.9609375,
+            "spam_f1": 0.8571428571428571,
+            "legit_precision": 0.9818840579710145,
+            "legit_recall": 0.8827361563517915,
+            "legit_f1": 0.9296740994854202,
+            "fpr_legitimate": 0.11726384364820847,
+            "spam_skips_agents": 0.0234375
+          }
+        }
+      ]
+    },
+    {
+      "step": "4. Selected by dataset CV",
+      "id": "logreg-combined-20261202-c8510ff-ml5-scv",
+      "label": "logreg, combined (C=3.0)",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.9820266501394485,
+          "recall": 0.9909318323952471,
+          "f1": 0.9864591439688716
+        },
+        "legitimate": {
+          "precision": 0.9900548696844993,
+          "recall": 0.9803056027164686,
+          "f1": 0.9851561167036342
+        },
+        "macro_f1": 0.9858076303362528,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.8666666666666667,
+          "recall": 0.8536585365853658,
+          "f1": 0.8601134215500945
+        },
+        "legitimate": {
+          "precision": 0.8436351486802539,
+          "recall": 0.8573853989813243,
+          "f1": 0.8504546985517009
+        },
+        "macro_f1": 0.8552840600508977,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.5517241379310345,
+      "nazario_held_out_spam_skips_agents": 0.3706896551724138,
+      "spam_skips_agents_held_out": 0.06910569105691057,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9937569770355857,
+            "spam_precision": 0.9908424908424909,
+            "spam_recall": 0.9981549815498155,
+            "spam_f1": 0.9944852941176471,
+            "legit_precision": 0.9976653696498055,
+            "legit_recall": 0.9884348496530455,
+            "legit_f1": 0.9930286599535244,
+            "fpr_legitimate": 0.01156515034695451,
+            "spam_skips_agents": 0.0006150061500615006
+          },
+          "unseen": {
+            "macro_f1": 0.8717790224182286,
+            "spam_precision": 0.9179452968645764,
+            "spam_recall": 0.8462484624846248,
+            "spam_f1": 0.88064,
+            "legit_precision": 0.824438202247191,
+            "legit_recall": 0.905165767154973,
+            "legit_f1": 0.8629180448364572,
+            "fpr_legitimate": 0.09483423284502698,
+            "spam_skips_agents": 0.08118081180811808
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.9836540313143433,
+            "spam_precision": 0.9764150943396226,
+            "spam_recall": 0.9894837476099426,
+            "spam_f1": 0.9829059829059829,
+            "legit_precision": 0.990409764603313,
+            "legit_recall": 0.9784668389319552,
+            "legit_f1": 0.9844020797227037,
+            "fpr_legitimate": 0.02153316106804479,
+            "spam_skips_agents": 0.0057361376673040155
+          },
+          "unseen": {
+            "macro_f1": 0.8128681468056185,
+            "spam_precision": 0.772609819121447,
+            "spam_recall": 0.8575525812619503,
+            "spam_f1": 0.8128681468056185,
+            "legit_precision": 0.8575525812619503,
+            "legit_recall": 0.772609819121447,
+            "legit_f1": 0.8128681468056185,
+            "fpr_legitimate": 0.22739018087855298,
+            "spam_skips_agents": 0.0372848948374761
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9746949664561183,
+            "spam_precision": 0.9444444444444444,
+            "spam_recall": 0.9714285714285714,
+            "spam_f1": 0.9577464788732394,
+            "legit_precision": 0.994413407821229,
+            "legit_recall": 0.9888888888888889,
+            "legit_f1": 0.9916434540389972,
+            "fpr_legitimate": 0.011111111111111112,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": 0.9257511223667549,
+            "spam_precision": 0.8421052631578947,
+            "spam_recall": 0.9142857142857143,
+            "spam_f1": 0.8767123287671232,
+            "legit_precision": 0.9830508474576272,
+            "legit_recall": 0.9666666666666667,
+            "legit_f1": 0.9747899159663865,
+            "fpr_legitimate": 0.03333333333333333,
+            "spam_skips_agents": 0.0
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9224137931034483,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.04310344827586207
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.5517241379310345,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.3706896551724138
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9878542510121457,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.946075271483116,
+            "spam_precision": 0.8857142857142857,
+            "spam_recall": 0.96875,
+            "spam_f1": 0.9253731343283582,
+            "legit_precision": 0.9864406779661017,
+            "legit_recall": 0.9478827361563518,
+            "legit_f1": 0.9667774086378738,
+            "fpr_legitimate": 0.05211726384364821,
+            "spam_skips_agents": 0.0234375
+          },
+          "unseen": {
+            "macro_f1": 0.8983744835726933,
+            "spam_precision": 0.8125,
+            "spam_recall": 0.9140625,
+            "spam_f1": 0.8602941176470589,
+            "legit_precision": 0.9621993127147767,
+            "legit_recall": 0.9120521172638436,
+            "legit_f1": 0.9364548494983278,
+            "fpr_legitimate": 0.08794788273615635,
+            "spam_skips_agents": 0.046875
+          }
+        }
+      ]
+    },
+    {
+      "step": "4. Selected by dataset CV",
+      "id": "mnb-text-20261202-c8510ff-ml5-scv",
+      "label": "mnb, text (alpha=1.0, min_df=3)",
+      "source_file": "model_comparison.json",
+      "eval_subset": "all",
+      "calibrated": true,
+      "seen": {
+        "spam": {
+          "precision": 0.981680353758686,
+          "recall": 0.9718574108818011,
+          "f1": 0.9767441860465116
+        },
+        "legitimate": {
+          "precision": 0.9697682230433322,
+          "recall": 0.9803056027164686,
+          "f1": 0.9750084430935495
+        },
+        "macro_f1": 0.9758763145700305,
+        "n": 6143
+      },
+      "held_out": {
+        "spam": {
+          "precision": 0.9116874589625739,
+          "recall": 0.8683552220137586,
+          "f1": 0.8894939141575913
+        },
+        "legitimate": {
+          "precision": 0.8640619954794962,
+          "recall": 0.9086587436332767,
+          "f1": 0.8857994041708044
+        },
+        "macro_f1": 0.8876466591641978,
+        "n": 6143
+      },
+      "nazario_held_out_spam_recall": 0.47413793103448276,
+      "nazario_held_out_spam_skips_agents": 0.1724137931034483,
+      "spam_skips_agents_held_out": 0.034083802376485305,
+      "per_source_held_out": [
+        {
+          "source": "CEAS_08",
+          "n": 2923,
+          "n_spam": 1626,
+          "seen": {
+            "macro_f1": 0.9857692797742521,
+            "spam_precision": 0.9811778992106861,
+            "spam_recall": 0.993849938499385,
+            "spam_f1": 0.9874732661167125,
+            "legit_precision": 0.9921630094043887,
+            "legit_recall": 0.9760986892829607,
+            "legit_f1": 0.9840652934317917,
+            "fpr_legitimate": 0.023901310717039322,
+            "spam_skips_agents": 0.0006150061500615006
+          },
+          "unseen": {
+            "macro_f1": 0.9502001874094897,
+            "spam_precision": 0.9400593471810089,
+            "spam_recall": 0.974169741697417,
+            "spam_f1": 0.9568106312292359,
+            "legit_precision": 0.9660743134087237,
+            "legit_recall": 0.9221279876638396,
+            "legit_f1": 0.9435897435897436,
+            "fpr_legitimate": 0.07787201233616037,
+            "spam_skips_agents": 0.0024600246002460025
+          }
+        },
+        {
+          "source": "Enron",
+          "n": 2207,
+          "n_spam": 1046,
+          "seen": {
+            "macro_f1": 0.9704041543733172,
+            "spam_precision": 0.9870903674280039,
+            "spam_recall": 0.9502868068833652,
+            "spam_f1": 0.9683390160740379,
+            "legit_precision": 0.9566666666666667,
+            "legit_recall": 0.9888027562446167,
+            "legit_f1": 0.9724692926725964,
+            "fpr_legitimate": 0.01119724375538329,
+            "spam_skips_agents": 0.0076481835564053535
+          },
+          "unseen": {
+            "macro_f1": 0.8036727621735662,
+            "spam_precision": 0.8458100558659218,
+            "spam_recall": 0.7237093690248566,
+            "spam_f1": 0.7800103039670273,
+            "legit_precision": 0.7797256097560976,
+            "legit_recall": 0.8811369509043928,
+            "legit_f1": 0.8273352203801051,
+            "fpr_legitimate": 0.11886304909560723,
+            "spam_skips_agents": 0.06883365200764818
+          }
+        },
+        {
+          "source": "Ling",
+          "n": 215,
+          "n_spam": 35,
+          "seen": {
+            "macro_f1": 0.9163098481899572,
+            "spam_precision": 0.9642857142857143,
+            "spam_recall": 0.7714285714285715,
+            "spam_f1": 0.8571428571428571,
+            "legit_precision": 0.9572192513368984,
+            "legit_recall": 0.9944444444444445,
+            "legit_f1": 0.9754768392370572,
+            "fpr_legitimate": 0.005555555555555556,
+            "spam_skips_agents": 0.05714285714285714
+          },
+          "unseen": {
+            "macro_f1": 0.8791142251632715,
+            "spam_precision": 0.8928571428571429,
+            "spam_recall": 0.7142857142857143,
+            "spam_f1": 0.7936507936507936,
+            "legit_precision": 0.946524064171123,
+            "legit_recall": 0.9833333333333333,
+            "legit_f1": 0.9645776566757494,
+            "fpr_legitimate": 0.016666666666666666,
+            "spam_skips_agents": 0.17142857142857143
+          }
+        },
+        {
+          "source": "Nazario",
+          "n": 116,
+          "n_spam": 116,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9224137931034483,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.47413793103448276,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.1724137931034483
+          }
+        },
+        {
+          "source": "Nigerian_Fraud",
+          "n": 247,
+          "n_spam": 247,
+          "seen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9959514170040485,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.0
+          },
+          "unseen": {
+            "macro_f1": null,
+            "spam_precision": null,
+            "spam_recall": 0.9757085020242915,
+            "spam_f1": null,
+            "legit_precision": null,
+            "legit_recall": null,
+            "legit_f1": null,
+            "fpr_legitimate": null,
+            "spam_skips_agents": 0.004048582995951417
+          }
+        },
+        {
+          "source": "SpamAssasin",
+          "n": 435,
+          "n_spam": 128,
+          "seen": {
+            "macro_f1": 0.9367768516704686,
+            "spam_precision": 0.9007633587786259,
+            "spam_recall": 0.921875,
+            "spam_f1": 0.9111969111969112,
+            "legit_precision": 0.9671052631578947,
+            "legit_recall": 0.9576547231270358,
+            "legit_f1": 0.9623567921440261,
+            "fpr_legitimate": 0.04234527687296417,
+            "spam_skips_agents": 0.03125
+          },
+          "unseen": {
+            "macro_f1": 0.8925925925925926,
+            "spam_precision": 0.8098591549295775,
+            "spam_recall": 0.8984375,
+            "spam_f1": 0.8518518518518519,
+            "legit_precision": 0.9556313993174061,
+            "legit_recall": 0.9120521172638436,
+            "legit_f1": 0.9333333333333333,
+            "fpr_legitimate": 0.08794788273615635,
+            "spam_skips_agents": 0.046875
+          }
+        }
+      ]
+    }
+  ]
+}

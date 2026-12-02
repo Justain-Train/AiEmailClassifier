@@ -54,7 +54,10 @@ def build_orchestrator(settings: Settings, predictor: Predictor) -> Orchestrator
         raise StartupError(
             "agents.orchestrator is not available. Set USE_FAKE_LLM=true for development."
         ) from None
-    llm = agents_llm.FakeLLMClient() if settings.use_fake_llm else agents_llm.GeminiLLMClient()
+    try:
+        llm = agents_llm.FakeLLMClient() if settings.use_fake_llm else agents_llm.GeminiLLMClient()
+    except ValueError as exc:  # missing LLM_MODEL / price env vars (AGENTS.md §7)
+        raise StartupError(f"{exc} Or set USE_FAKE_LLM=true for development.") from exc
     config = agents_config.AgentConfig(
         routing_legit_threshold=threshold, agents_enabled=settings.agents_enabled
     )
