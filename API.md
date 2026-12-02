@@ -128,7 +128,10 @@ Agent runs log the prompt_version, tokens, cost and latency.
 
 ## 7. Implementation notes (BE-2/BE-3/BE-5)
 
-- Run locally: `docker compose up -d db`, `cd backend && uv run alembic upgrade head`, then
+- Run with Docker (BE-7): `docker compose up --build` starts Postgres + the API on http://localhost:8000 (migrations run on start).
+  Mocks are on by default until the real model/agents exist; set `USE_MOCK_PREDICTOR=false` / `USE_FAKE_LLM=false` in `.env` for real runs.
+  The frontend service is added once `frontend/` has a Dockerfile.
+- Run locally without Docker: `docker compose up -d db`, `cd backend && uv run alembic upgrade head`, then
   `USE_MOCK_PREDICTOR=true USE_FAKE_LLM=true uv run uvicorn app.main:app_factory --factory --reload`.
 - `routed_to_agents_pct` and `agent_failure_pct` are percentages (0–100). `agent_failure_pct` = routed emails
   whose status is `agent_failed` / routed emails. `avg_agent_latency_ms` is the mean latency of a single agent

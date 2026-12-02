@@ -1,0 +1,17 @@
+.git
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.env
+.env.*
+!.env.example
+frontend/node_modules
+frontend/dist
+data
+artifacts
+ml/notebooks
+*.pdf
