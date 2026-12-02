@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Data (downloaded from Kaggle; never committed)
+data/raw/
+data/processed/
+# Split index files ARE committed so everyone uses the same test set
+!data/splits/
+
+# Model binaries (large). Metrics JSON in artifacts/metrics/ IS committed.
+artifacts/models/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+frontend/dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
