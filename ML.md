@@ -115,7 +115,7 @@ When a corpus is mostly one class, the classifier can separate the classes by co
 | 1 | Logistic Regression (`C` grid) | text, combined | expected served model; gives per-token attribution |
 | 2 | Multinomial NB (`alpha` grid) | text | needs non-negative features |
 | 3 | Random Forest (`n_estimators`, `max_depth` grid) | metadata, combined (with TF-IDF reduced by SVD 300) | |
-| 4 | DistilBERT (`distilbert-base-uncased`, max_len 256, 2–3 epochs, lr 2e-5) | text | GPU; train on Colab if needed |
+| 4 | ~~DistilBERT~~ | text | **Dropped (PRD D-26)**; not trained |
 
 - Hyperparameters are tuned on `val_sel` (or 5-fold CV inside train for the classical models). Grids stay small (≤ 12 configs per model).
 - Each experiment is one YAML in `ml/configs/` (e.g. `lr_text.yaml`). `python -m ml.scripts.train --config ...` → `artifacts/models/<model_version>/`.
@@ -156,7 +156,16 @@ Positive class = `spam`. Per class and overall: precision, recall, F1, accuracy,
 ## 7. Experiments
 
 1. **Model comparison**: every row of §5 × its feature sets, at 100 % of train → `model_comparison.json`.
-2. **Training size**: 10/25/50/75/100 % stratified subsamples of train. Classical models: 3 seeds each, report mean ± std. Transformer: 10/25/100 %, 1 seed (cost) → `training_size.json`.
+2. **Training size**: 10/25/50/75/100 % stratified subsamples of train. Classical models: 3 seeds each, report mean ± std. ~~Transformer~~ (dropped, D-26) → `training_size.json`.
+
+   *Implementation (ML-7, `uv run python -m ml.scripts.training_size`):* the five ML-5 runs (LR text and combined
+   and MNB text from source-CV; RF metadata and combined) keep their selected hyperparameters (read from each
+   artifact's `config.yaml`). Each (fraction, seed) refits the featurizer and model on a stratified label × source
+   subsample of train (`ml.models.training_size`), calibrates on all of `val_cal` and is scored on all of `val_sel`,
+   so every point is measured on the same rows. The seed sets both the subsample and the estimator's
+   `random_state`. LR and MNB run one seed at 100 % (identical models). Each run also records `train_macro_f1`
+   (overfitting gap). Output: `runs` and a `summary` (mean / std per model × fraction) in `training_size.json`,
+   `ml/reports/training_size.md`, `ml/reports/figures/training_size.png`.
 3. **Calibration + routing threshold**: calibrate the selected model on `val_cal`. On `val_sel`, choose `T_legit` as the lowest threshold where at most 0.5 % of spam emails would skip the agents. Store it in the artifact. *(The 0.5 % target is proposed; confirm with Dev 2.)*
 4. **Final test** (once): the selected model on test → `test_report.json` + `error_analysis.json`.
 
@@ -167,11 +176,39 @@ Positive class = `spam`. Per class and overall: precision, recall, F1, accuracy,
 - Ablation: drop one feature group at a time (URL, sender, structure, lexicons) and report the Δ macro-F1 and Δ spam recall.
 - Output: `artifacts/metrics/feature_analysis.json` + plots in `ml/reports/`.
 
+*Implementation (ML-9, `uv run python -m ml.scripts.feature_analysis`, `ml.eval.feature_analysis`):*
+- Coefficients: top 30 each way for the served LR text model (`CURRENT`) and the LR combined model, plus all 18
+  structured weights of the combined model. Stripped placeholders show as `[link]` / `[email address]`.
+- Permutation importance: the RF **metadata** model (18 structured features), macro-F1 drop on `val_sel` emails
+  with a sender, 5 repeats, with impurity importance alongside. RF combined is left out: its 300 SVD columns have
+  no readable meaning and permuting 318 columns is slow.
+- Ablation: LR combined and RF metadata, whole pipeline refit with one group (url, sender, structure, lexicon)
+  zeroed, which equals dropping it (a constant column carries no information); LR combined also drops
+  "all structured" (= text only). Δ = ablated − full, on `val_sel`, at threshold 0.5.
+- Writes `ml/reports/feature_analysis.md` and `ml/reports/figures/feature_{lr_coefficients,rf_permutation,ablation}.png`.
+
 ## 9. Error analysis
 
 1. Sample up to 50 FP (legitimate → spam) and 50 FN (spam → legitimate, recording the source corpus) from `val_sel` during development, and from test for the final report.
 2. Annotate each with a category (e.g. "marketing newsletter", "short body", "link-only", "corpus artefact").
 3. Write `error_analysis.json` with ids, true/pred labels, confidence and category. Bodies are truncated to 500 characters.
+
+**Implementation (ML-10, `uv run python -m ml.scripts.final_test [--model <version>]`):**
+- Scores the model `CURRENT` points at (or `--model`) on the test split with the same featurizer + calibrator path as
+  training's `evaluate`, at P(spam) ≥ 0.5. It appends to `artifacts/metrics/test_access_log.jsonl` *before* reading
+  the split, refuses a model trained on another split file, and refuses a second run of the same model unless
+  `--rerun-reason "..."` is given (logged).
+- `test_report.json`: `classification_metrics` + latency under `metrics`, the artifact's `val_sel` metrics under
+  `validation` (for a test-vs-validation comparison), `by_source` (accuracy / FPR / FNR per corpus), `routing` (share
+  sent to agents and share of spam skipping them at the stored `T_legit`), a 10-bin `reliability` curve, and
+  `served_path_check` (200 emails re-scored through `load_predictor().predict()`; must agree).
+- `error_analysis.json`: FP/FN counts by source and category over **all** errors, plus a seeded sample of up to 50
+  of each with `subject` (≤ 200 chars) and `text` (≤ 500 chars). Categories come from rules in `ml.eval.final.categorise`
+  (very short body, link-only, non-English or encoded, marketing / newsletter, other), marked
+  `category_method: "rules"`. The manual annotation of step 2 has **not** been done yet.
+- First run: 2026-12-02, `logreg-text-20261202-c8510ff-ml5-scv`, 12,283 test emails. The test split comes from the
+  same six corpora as training, so it measures in-distribution performance; the held-out-source numbers in
+  `generalization.md` remain the estimate for mail from a new source.
 
 ## 10. Artifacts & versioning
 
@@ -213,8 +250,8 @@ artifacts/models/CURRENT -> <model_version>   # symlink; the served model
   and checks that it reproduces the official artifact's metrics.
 - `CURRENT` points at `logreg-text-20261202-c8510ff-ml5-scv` (LR, stripped text, C=1, min_df=3, chosen by
   source-CV; best held-out macro-F1 0.902 in `ml/reports/generalization.md`), so the backend serves a real model
-  (BE-4). Chosen by the team on 2026-12-02 for the MVP; ML-8's formal write-up and the DistilBERT comparison (ML-6)
-  come after the MVP is connected end to end.
+  (BE-4). Chosen by the team on 2026-12-02 for the MVP; ML-8's formal write-up comes after the MVP is connected end
+  to end. DistilBERT (ML-6) was dropped (PRD D-26).
 
 ## 12. Commands
 
@@ -224,8 +261,10 @@ uv run python -m ml.scripts.prepare_data          # raw → processed + splits/v
 uv run python -m ml.scripts.train --config ml/configs/lr_text.yaml [--set-current]   # ML-3
 uv run jupyter nbconvert --to notebook --execute --inplace ml/notebooks/01_train_lr_baseline.ipynb
 uv run python -m ml.scripts.leakage --config ml/configs/lr_text.yaml --config ml/configs/lr_text_stripped.yaml  # ML-4
-uv run python -m ml.scripts.run_experiments --suite comparison     # ML-5 (training_size: ML-7)
+uv run python -m ml.scripts.run_experiments --suite comparison     # ML-5
+uv run python -m ml.scripts.training_size     # ML-7 → training_size.json
+uv run python -m ml.scripts.feature_analysis  # ML-9 → feature_analysis.json
 uv run python -m ml.scripts.export_metrics        # → artifacts/metrics/*.json
-uv run python -m ml.scripts.final_test --model <version>   # test split; logged
+uv run python -m ml.scripts.final_test [--model <version>]   # ML-10: test split; logged, once per model
 uv run pytest ml/tests
 ```

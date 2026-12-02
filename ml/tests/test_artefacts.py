@@ -122,3 +122,20 @@ def test_cross_source_rows_and_summary(cfg: TrainConfig) -> None:
     s = summarise(rows)
     assert s["mean_seen_macro_f1"] == 1.0
     assert s["nazario_unseen_spam_recall"] is None
+
+
+@pytest.mark.parametrize(
+    ("name", "shown"),
+    [
+        ("token:zzurl", "token:[link]"),
+        ("token:click zzurl", "token:click [link]"),
+        ("token:zzemail", "token:[email address]"),
+        ("token:zzurlish", "token:zzurlish"),
+        ("token:verify", "token:verify"),
+    ],
+)
+def test_placeholder_tokens_display_readably(name: str, shown: str) -> None:
+    from ml.inference.sklearn_predictor import _feature_ref
+
+    assert URL_TOKEN.strip() == "zzurl" and EMAIL_TOKEN.strip() == "zzemail"
+    assert _feature_ref(name, 0.5) == (shown, "text", 0.5)

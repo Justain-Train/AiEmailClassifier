@@ -26,10 +26,19 @@ from ml.models.featurize import Featurizer, ModelInputs
 TOP_K = 10
 
 
+# Placeholders written by `strip_artefacts` (data/clean.py); shown by what they stand for.
+_PLACEHOLDER_DISPLAY = {"zzurl": "[link]", "zzemail": "[email address]"}
+
+
+def _token_display(name: str) -> str:
+    words = name.removeprefix("token:").split(" ")
+    return "token:" + " ".join(_PLACEHOLDER_DISPLAY.get(w, w) for w in words)
+
+
 def _feature_ref(name: str, value: float) -> tuple[str, str, str | float | bool]:
     """(display name, RelevantFeature.source, value) for a featurizer column name."""
     if name.startswith("token:"):
-        return name, "text", round(value, 4)
+        return _token_display(name), "text", round(value, 4)
     group = STRUCTURED_GROUPS[name]
     return f"{group}:{name}", "text" if group == "lexicon" else group, round(value, 4)
 

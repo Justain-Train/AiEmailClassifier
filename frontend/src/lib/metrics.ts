@@ -17,22 +17,29 @@ export function readNumber(
 
 export type Headline = { key: string; label: string; value: number | null };
 
-/** Headline test metrics (DASHBOARD.md §3.1). Tries common key spellings. */
+/**
+ * Headline test metrics (DASHBOARD.md §3.1). Reads `test_report.metrics` as written by
+ * `ml.scripts.final_test` (ML-10), falling back to flat top-level keys.
+ */
 export function headlineMetrics(
   testReport: Record<string, unknown> | null | undefined,
 ): Headline[] {
-  const pick = (...keys: string[]) => {
-    for (const k of keys) {
-      const v = readNumber(testReport, k);
+  const pick = (...paths: string[][]) => {
+    for (const p of paths) {
+      const v = readNumber(testReport, "metrics", ...p) ?? readNumber(testReport, ...p);
       if (v !== null) return v;
     }
     return null;
   };
   return [
-    { key: "macro_f1", label: "Macro-F1", value: pick("macro_f1", "f1_macro") },
-    { key: "spam_recall", label: "Spam recall", value: pick("spam_recall", "recall_spam") },
-    { key: "fpr", label: "FPR", value: pick("fpr", "false_positive_rate") },
-    { key: "fnr", label: "FNR", value: pick("fnr", "false_negative_rate") },
+    { key: "macro_f1", label: "Macro-F1", value: pick(["macro_f1"], ["f1_macro"]) },
+    {
+      key: "spam_recall",
+      label: "Spam recall",
+      value: pick(["per_class", "spam", "recall"], ["spam_recall"], ["recall_spam"]),
+    },
+    { key: "fpr", label: "FPR", value: pick(["fpr_legitimate"], ["fpr"]) },
+    { key: "fnr", label: "FNR", value: pick(["fnr_spam"], ["fnr"]) },
   ];
 }
 

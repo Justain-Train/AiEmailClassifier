@@ -5,12 +5,18 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
 import { createHandlers } from "@/mocks/handlers";
-import { createDb } from "@/mocks/fixtures";
+import { createDb, MOCK_METRICS, MOCK_MODEL } from "@/mocks/fixtures";
 import { AppShell } from "@/components/AppShell";
 import { Overview } from "./Overview";
 import { Emails } from "./Emails";
 import { EmailDetail } from "./EmailDetail";
 import { Evaluation } from "./Evaluation";
+import {
+  ERROR_ANALYSIS,
+  FEATURE_ANALYSIS,
+  TEST_REPORT,
+  TRAINING_SIZE,
+} from "@/test/evaluationFixtures";
 
 const db = createDb(Date.UTC(2026, 11, 2, 12));
 const server = setupServer(...createHandlers(db));
@@ -111,5 +117,96 @@ describe("pages (MSW)", () => {
     expect(
       within(await screen.findByTestId("eval-test_report")).getByText("Not yet available"),
     ).toBeInTheDocument();
+  });
+
+  it("evaluation renders a sortable comparison table with the served model marked", async () => {
+    const runs = [
+      {
+        model_version: "lr-a",
+        family: "logreg",
+        feature_set: "text",
+        metrics: { macro_f1: 0.99 },
+        held_out: { pooled: { unseen: { macro_f1: 0.88 } } },
+      },
+      {
+        model_version: "lr-b",
+        family: "logreg",
+        feature_set: "text",
+        metrics: { macro_f1: 0.97 },
+        held_out: { pooled: { unseen: { macro_f1: 0.9 } } },
+        selection: { method: "source_cv" },
+      },
+    ];
+    server.use(
+      http.get("*/api/v1/metrics", () =>
+        HttpResponse.json({ ...MOCK_METRICS, is_placeholder: false, model_comparison: { runs } }),
+      ),
+      http.get("*/api/v1/models/current", () =>
+        HttpResponse.json({ ...MOCK_MODEL, model_version: "lr-b" }),
+      ),
+    );
+    renderAt("/evaluation");
+    const table = await screen.findByTestId("comparison-table");
+    const order = () =>
+      within(table)
+        .getAllByRole("row")
+        .slice(1)
+        .map((r) => r.querySelector(".font-mono")?.textContent);
+    expect(order()).toEqual(["lr-b", "lr-a"]); // default: held-out macro-F1, best first
+    expect(table.querySelector("[data-served]")).toHaveTextContent("lr-b");
+    expect(within(table).getByText("tuned by dataset CV")).toBeInTheDocument();
+    screen.getByRole("button", { name: "Sort by Macro-F1" }).click();
+    expect(await within(table).findAllByRole("row")).toBeTruthy();
+    expect(order()).toEqual(["lr-a", "lr-b"]);
+  });
+
+  it("evaluation renders the final test report and error analysis", async () => {
+    server.use(
+      http.get("*/api/v1/metrics", () =>
+        HttpResponse.json({
+          ...MOCK_METRICS,
+          is_placeholder: false,
+          test_report: TEST_REPORT,
+          error_analysis: ERROR_ANALYSIS,
+        }),
+      ),
+      http.get("*/api/v1/models/current", () =>
+        HttpResponse.json({ ...MOCK_MODEL, model_version: "lr-other" }),
+      ),
+    );
+    renderAt("/evaluation");
+    const headline = await screen.findByTestId("test-headline");
+    expect(within(headline).getByText("0.950")).toBeInTheDocument();
+    expect(within(headline).getByText("val 0.960", { exact: false })).toBeInTheDocument();
+    expect(screen.getByTestId("test-confusion")).toHaveTextContent("37");
+    expect(screen.getByTestId("test-report-stale")).toHaveTextContent("lr-other");
+    expect(screen.getByTestId("errors-false_negative")).toHaveTextContent("3");
+    const items = screen.getByTestId("error-items");
+    expect(within(items).getAllByRole("listitem")).toHaveLength(3);
+    screen.getByRole("radio", { name: "False positives" }).click();
+    expect(await within(items).findByText("s1")).toBeInTheDocument();
+    expect(within(items).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("evaluation renders training size and feature analysis", async () => {
+    server.use(
+      http.get("*/api/v1/metrics", () =>
+        HttpResponse.json({
+          ...MOCK_METRICS,
+          is_placeholder: false,
+          training_size: TRAINING_SIZE,
+          feature_analysis: FEATURE_ANALYSIS,
+        }),
+      ),
+    );
+    renderAt("/evaluation");
+    const table = await screen.findByTestId("training-size-table");
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
+    const coef = screen.getByTestId("feature-coefficients");
+    expect(within(coef).getByText("click")).toBeInTheDocument();
+    screen.getByRole("radio", { name: "LR combined" }).click();
+    expect(await within(coef).findByText("viagra")).toBeInTheDocument();
+    expect(screen.getByTestId("feature-permutation")).toHaveTextContent("body_len_log");
+    expect(screen.getByTestId("feature-ablation")).toHaveTextContent("−0.0020");
   });
 });

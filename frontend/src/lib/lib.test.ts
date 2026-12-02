@@ -3,10 +3,11 @@ import type { EmailDetail, EmailSummary, Evidence } from "@/api/types";
 import { defang } from "./defang";
 import { highlightEvidence } from "./highlight";
 import { DEFAULT_FILTERS, filtersFromSearch, filtersToQuery, filtersToSearch } from "./filters";
-import { bucketize, cellsFor, share } from "./activity";
+import { bucketize, shareCells, share, tierCounts, tierOf } from "./activity";
 import { formatInt, formatMs, formatPct, formatUsd, parseSender, relativeTime } from "./format";
 import { isPlaceholder, overviewNumbers } from "./overview";
 import { flatRows, headlineMetrics, readNumber } from "./metrics";
+import { comparisonRows, defaultDir, sortRows } from "./comparison";
 import { isNavActive } from "./nav";
 import { agentView } from "./routing";
 import { isRunning, statusTone } from "./status";
@@ -149,17 +150,36 @@ describe("activity", () => {
     expect(share(1, 0)).toBeNull();
     expect(share(1, 4)).toBe(0.25);
   });
-  it("cells mark phishing first", () => {
-    expect(
-      cellsFor(
-        [
-          summary({ likely_phishing: true }),
-          summary({ label: "legitimate" }),
-          summary({ label: null }),
-        ],
-        2,
-      ),
-    ).toEqual(["phishing", "legitimate"]);
+  it("tiers split each ML label by confidence against the routing threshold", () => {
+    expect(tierOf(summary({ label: "spam", confidence: 0.99 }), 0.75)).toBe("spam");
+    expect(tierOf(summary({ label: "spam", confidence: 0.6 }), 0.75)).toBe("spam_low");
+    expect(tierOf(summary({ label: "legitimate", confidence: 0.7 }), 0.75)).toBe("legit_low");
+    expect(tierOf(summary({ label: "legitimate", confidence: 0.75 }), 0.75)).toBe("legitimate");
+    expect(tierOf(summary({ label: "legitimate", confidence: 0.6 }), null)).toBe("legitimate");
+    expect(tierOf(summary({ label: null }), 0.75)).toBe("pending");
+  });
+
+  it("share cells keep the phishing finding separate from the ML tier", () => {
+    const cells = shareCells(
+      [
+        summary({ label: "spam", confidence: 0.99, likely_phishing: true }),
+        summary({ label: "legitimate", confidence: 0.6 }),
+        summary({ label: null }),
+      ],
+      2,
+      0.75,
+    );
+    expect(cells.map((c) => [c.tier, c.phishing])).toEqual([
+      ["spam", true],
+      ["legit_low", false],
+    ]);
+    expect(tierCounts(cells)).toEqual({
+      spam: 1,
+      spam_low: 0,
+      legit_low: 1,
+      legitimate: 0,
+      pending: 0,
+    });
   });
 });
 
@@ -256,5 +276,66 @@ describe("nav + routing + status", () => {
     expect(isRunning("explaining")).toBe(true);
     expect(isRunning("completed")).toBe(false);
     expect(statusTone("agent_failed")).toBe("danger");
+  });
+});
+
+describe("model comparison", () => {
+  const run = (version: string, macro: number | null, heldOut?: number, extra = {}) => ({
+    model_version: version,
+    family: "logreg",
+    feature_set: "text",
+    metrics: {
+      macro_f1: macro,
+      per_class: { spam: { precision: 0.9, recall: 0.8, f1: 0.85 }, legitimate: { f1: 0.95 } },
+    },
+    ...(heldOut === undefined
+      ? {}
+      : {
+          held_out: { pooled: { unseen: { macro_f1: heldOut, per_class: { spam: { f1: 0.7 } } } } },
+        }),
+    ...extra,
+  });
+
+  it("reads metrics, held-out pooled scores, selection and the served flag", () => {
+    const rows = comparisonRows(
+      {
+        runs: [
+          run("a", 0.98, 0.9, { selection: { method: "source_cv" } }),
+          run("b", 0.97, undefined, { eval_subset: "sender_present" }),
+          "junk",
+        ],
+      },
+      "a",
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({
+      modelVersion: "a",
+      served: true,
+      selection: "source_cv",
+      macroF1: 0.98,
+      spamPrecision: 0.9,
+      legitF1: 0.95,
+      heldOutMacroF1: 0.9,
+      heldOutSpamF1: 0.7,
+      rocAuc: null,
+    });
+    expect(rows[1]).toMatchObject({ served: false, senderSubset: true, heldOutMacroF1: null });
+  });
+
+  it("returns no rows for a missing or malformed report", () => {
+    expect(comparisonRows(null, "a")).toEqual([]);
+    expect(comparisonRows({ runs: "x" }, "a")).toEqual([]);
+  });
+
+  it("never marks a row served without a served version", () => {
+    expect(comparisonRows({ runs: [run("", 0.9)] }, undefined)[0].served).toBe(false);
+  });
+
+  it("sorts in both directions with nulls last", () => {
+    const rows = comparisonRows({ runs: [run("a", 0.9), run("b", null), run("c", 0.95)] }, null);
+    expect(sortRows(rows, "macroF1", "desc").map((r) => r.modelVersion)).toEqual(["c", "a", "b"]);
+    expect(sortRows(rows, "macroF1", "asc").map((r) => r.modelVersion)).toEqual(["a", "c", "b"]);
+    expect(defaultDir("latencyP95")).toBe("asc");
+    expect(defaultDir("macroF1")).toBe("desc");
   });
 });

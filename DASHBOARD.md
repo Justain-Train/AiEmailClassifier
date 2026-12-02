@@ -83,10 +83,22 @@ Rule: **no business logic in components.** Data fetching lives in `api/hooks.ts`
 
 ### 3.4 Model Evaluation `/evaluation`
 - Model comparison table (from `model_comparison.json`): family, feature set, accuracy, macro-F1, per-class P/R/F1, ROC-AUC, spam recall at 1 % FPR, latency p95. Sortable. The served model is highlighted.
+  *Implemented (FE-3):* `src/lib/comparison.ts` + `components/ComparisonTable.tsx`. Columns: spam P/R/F1, legitimate F1, macro-F1, ROC-AUC, spam recall at 1 % FPR, latency p95, and the ML-5 held-out columns (`held_out.pooled.unseen` macro-F1 and spam F1), which are the default sort. Each row shows its selection method (baseline / tuned on validation / tuned by dataset CV) and flags sender-only runs. Missing values show "—". Accuracy and legitimate P/R are left out for width; they remain in the JSON. Mock (`is_placeholder`) data falls back to the generic key/value view.
 - Confusion matrix heatmap with a model selector, showing counts and row-normalised values.
 - Training-size line chart: x = train fraction, y = macro-F1 or spam recall, one line per model, with ±std bands.
+  *Implemented (ML-7):* `lib/analysis.ts` + `components/TrainingSizeChart.tsx` (Recharts). Metric switch (macro-F1,
+  spam recall, recall @ 1 % FPR, train macro-F1), legend, hover tooltip, "show as table". Series colours are the
+  dataviz reference palette's dark steps (validated on `--panel`), assigned by the model's order in the file.
 - FP/FN analysis: FPR/FNR bars per model, FNR by source corpus, plus the `error_analysis` table (category, true/pred, confidence, truncated text).
+  *Implemented (ML-10):* `src/lib/evaluation.ts` + `components/TestReport.tsx` (headline test metrics with the
+  `val_sel` value and delta, confusion matrix with row shares, agent routing at `T_legit`, per-source table,
+  reliability bars, a warning when the report's model differs from the served one) and
+  `components/ErrorAnalysis.tsx` (FP/FN counts by category and source, a filterable list of sampled errors whose
+  text expands as plain text). The Overview model card reads the same file via `headlineMetrics`.
 - Feature analysis: top features per class (horizontal bars).
+  *Implemented (ML-9):* `components/FeatureAnalysis.tsx`: LR top-20 weights toward spam / legitimate with a model
+  switch (served text vs combined) and the combined model's structured weights; RF permutation-importance table
+  with bars; ablation tables per model.
 - Each section shows "not yet available" when its section of `/metrics` is null.
 
 ## 4. Mocks (Phase 1 → Phase 2)

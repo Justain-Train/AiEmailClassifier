@@ -41,9 +41,9 @@ Each task: **ID · owner · depends on · acceptance criteria.** A task is done 
 |---|---|---|---|---|
 | ML-4 | Dev 1 | ML-3 | Leakage controls: source probe, artefact stripping, cross-source evaluation (ML.md §2.3) | Probe results + cross-source gap reported in `ml/reports/leakage.md` |
 | ML-5 | Dev 1 | ML-4 | MNB, RF; text / metadata / combined experiments; small grids on val_sel | `model_comparison.json` updated with all classical runs |
-| ML-6 | Dev 1 | ML-4 | DistilBERT fine-tune (GPU) | Run added to the comparison; latency measured on CPU |
+| ML-6 | Dev 1 | ML-4 | ~~DistilBERT fine-tune (GPU)~~ **Dropped (PRD D-26)** | — |
 | ML-7 | Dev 1 | ML-5 | Training-size experiments (10–100 %, 3 seeds classical) | `training_size.json` |
-| ML-8 | Dev 1 | ML-5, ML-6 | Calibrate, choose `T_legit`, select the served model by D-3; set `CURRENT` | `model_info.json` has the threshold; selection rationale written; Dev 2 agrees with the routing rate |
+| ML-8 | Dev 1 | ML-5 | Calibrate, choose `T_legit`, select the served model by D-3; set `CURRENT` | `model_info.json` has the threshold; selection rationale written; Dev 2 agrees with the routing rate |
 | ML-9 | Dev 1 | ML-5 | Feature analysis (coefficients, permutation importance, ablations) | `feature_analysis.json` + plots |
 | AG-4 | Dev 2 | AG-2 | `GeminiLLMClient`: JSON-schema output + Pydantic re-validation, retries, timeouts, safety-block handling, cost | Live smoke test passes; tokens and cost recorded |
 | AG-5 | Dev 2 | AG-4 | Injection fixtures + hardening (AGENTS.md §6) | All injection fixtures behave as specified |
@@ -51,7 +51,7 @@ Each task: **ID · owner · depends on · acceptance criteria.** A task is done 
 | AG-7 | Dev 2 | AG-4 | Eval runner over the fixed 50-email `val_sel` sample with label-free metrics only (PRD D-20); iterate prompts on it | `agents/eval/RESULTS.md` has validation rows per prompt version |
 | BE-4 | Dev 3 | BE-2, ML-3, AG-4 | Swap in the real predictor and orchestrator via settings; startup recovery of stuck emails | Integration tests pass with fixture artifacts; manual test with a real key |
 | BE-5 | Dev 3 | BE-2 | `/stats`, `/metrics` (reads the real files), filters and search | Tests with seeded DB and fixture metrics files |
-| BE-6 | Dev 3 | BE-4, ML-1 | `seed.py`: submit a sample of the test split for the demo | Seeds N emails; idempotent on `body_sha256` |
+| BE-6 | Dev 3 | BE-4, ML-1 | `seed.py`: submit a sample of `val_sel` for the demo (PRD D-25; was: test split) | Seeds N emails; idempotent on `body_sha256` |
 | FE-3 | Dev 4 | BE-2 (snapshot) | Generate `schema.d.ts` from OpenAPI; switch hooks to the real API; polling | Works against a local backend with `VITE_USE_MOCKS=false` |
 | FE-4 | Dev 4 | FE-2, ML-3 | Evaluation page charts against real metrics file formats | Renders the real `model_comparison.json`; null-safe |
 

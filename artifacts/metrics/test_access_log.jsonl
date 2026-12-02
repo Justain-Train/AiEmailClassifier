@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-02T21:24:38Z", "script": "ml.scripts.final_test", "purpose": "final test of the served model (ML-10)", "split": "test", "model_version": "logreg-text-20261202-c8510ff-ml5-scv", "run": 1, "rerun_reason": null, "split_sha256": "290cb1eddc7ef694c62c543763fa7c911434fccbb93b77f7a9cc52797a4b6b52", "git_sha": "a7afafae1e70e52c4664d51300d7d29377b9ba4f-dirty"}

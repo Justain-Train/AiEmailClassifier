@@ -2,11 +2,15 @@
 
 import json
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import find_dotenv, load_dotenv
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+#: Repo root (backend/app/settings.py -> ../..); `/app` inside the Docker image.
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_env_file() -> str | None:
@@ -47,12 +51,29 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
-        """Accept a comma-separated list (.env.example) or a JSON array."""
+        """Accept a comma-separated list (.env.example) or a JSON array.
+
+        A shell `source .env` strips the quotes from a JSON array, leaving `[http://a,http://b]`;
+        that form is accepted too.
+        """
         if isinstance(v, str):
-            if v.strip().startswith("["):
-                return json.loads(v)
-            return [o.strip() for o in v.split(",") if o.strip()]
+            text = v.strip()
+            if text.startswith("["):
+                try:
+                    return json.loads(text)
+                except json.JSONDecodeError:
+                    text = text.strip("[]")
+            return [o.strip().strip("'\"") for o in text.split(",") if o.strip()]
         return v
+
+    @field_validator("model_dir", "metrics_dir")
+    @classmethod
+    def _anchor_to_repo_root(cls, v: str) -> str:
+        """Relative artifact paths are relative to the repo root, not the working directory,
+        so `.env.example`'s `artifacts/...` works whether the server starts from the repo root
+        or from `backend/`."""
+        path = Path(v).expanduser()
+        return str(path if path.is_absolute() else REPO_ROOT / path)
 
     @field_validator("api_key", "routing_legit_threshold", mode="before")
     @classmethod

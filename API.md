@@ -115,7 +115,7 @@ backend/app/
   services/          analysis_service.py (submit/classify/rerun), stats_service.py, metrics_service.py
   db/                models.py (SQLAlchemy), session.py, repositories/*.py
   deps.py            DI: get_predictor(), get_orchestrator(), get_session()
-backend/scripts/seed.py   submit N emails from a CSV (e.g. a test-split sample) for the demo
+backend/app/seed.py       BE-6: `python -m app.seed` submits N demo emails (val_sel sample or a CSV)
 ```
 
 The predictor and orchestrator are created once at startup and injected through `Depends`. Tests override
@@ -128,9 +128,26 @@ Agent runs log the prompt_version, tokens, cost and latency.
 
 ## 7. Implementation notes (BE-2/BE-3/BE-5)
 
-- Run with Docker (BE-7): `docker compose up --build` starts Postgres + the API on http://localhost:8000 (migrations run on start).
-  Mocks are on by default until the real model/agents exist; set `USE_MOCK_PREDICTOR=false` / `USE_FAKE_LLM=false` in `.env` for real runs.
-  The frontend service is added once `frontend/` has a Dockerfile.
+- Run with Docker (BE-7): `docker compose up --build` starts Postgres, the API on http://localhost:8000
+  (migrations run on start) and the dashboard on http://localhost:8080. The dashboard image is nginx serving
+  the Vite build and proxying `/api/` to `backend:8000`, so the browser uses one origin (no CORS); `VITE_*` are
+  build args (defaults: `/api/v1`, mocks off). Without a `.env`, compose falls back to
+  `USE_MOCK_PREDICTOR=true` / `USE_FAKE_LLM=true` (a clean clone has no model: `artifacts/models/` is
+  gitignored). For real runs set both to `false` in `.env` with a trained `artifacts/models/CURRENT`.
+  In `.env`, put comments for empty values on their own line: compose reads `X=   # note` as the value.
+- Seed demo emails (BE-6): `cd backend && uv run python -m app.seed -n 30` (or, in Docker,
+  `docker compose exec backend python -m app.seed -n 30`). It samples `val_sel` stratified by label ×
+  source (seed 42, bodies 50–5,000 chars), or reads `--csv FILE` (`body` plus optional
+  `sender, receiver, subject, date`). Emails go through the normal submit path with `origin='seed'`, and agents
+  run one email at a time. Re-running skips bodies already stored (`body_sha256`). The test split is refused
+  (PRD D-25). On a free-tier Gemini key, HTTP 429 rate limits make this about 1–2 minutes per routed email,
+  and some runs can end `agent_failed` once retries are used up; re-run them from the dashboard.
+- Reset for a presentation: `backend/scripts/reset_demo.sh [-n 30] [-y] [--local]` brings the compose stack up,
+  asks for confirmation, truncates `emails` / `classifications` / `agent_runs` in the `phish` database (never
+  `phish_test`), then runs the seeder in the backend container (`--local`: with uv). Uses the real model and
+  agents from `.env`, so it calls Gemini.
+- Relative `MODEL_DIR` / `METRICS_DIR` are resolved against the repo root, not the working directory, so the
+  `.env.example` defaults work from the repo root or from `backend/`.
 - Run locally without Docker: `docker compose up -d db`, `cd backend && uv run alembic upgrade head`, then
   `USE_MOCK_PREDICTOR=true USE_FAKE_LLM=true uv run uvicorn app.main:app_factory --factory --reload`.
   `app_factory` loads the repo-root `.env` (searching upwards from the working directory) into the process

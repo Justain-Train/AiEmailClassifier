@@ -188,8 +188,13 @@ class Pipeline:
 def fit_pipeline(
     cfg: TrainConfig, cache: SplitCache, exclude_source: str | None = None,
     featurizer: Featurizer | None = None, x_train: Any = None,
+    train_mask: np.ndarray | None = None,
 ) -> Pipeline:  # fmt: skip
-    """Featurizer + model on train, calibration on val_cal, T_legit on val_sel (minus a source)."""
+    """Featurizer + model on train, calibration on val_cal, T_legit on val_sel (minus a source).
+
+    ``train_mask`` restricts the training rows only (ML-7 subsamples); calibration and
+    ``T_legit`` still use all of val_cal / val_sel.
+    """
     fs = cfg.feature_set
 
     def mask(split: str) -> np.ndarray | None:
@@ -197,7 +202,10 @@ def fit_pipeline(
             return None
         return np.asarray((cache.frames[split]["source"] != exclude_source).to_numpy())
 
-    tr, in_tr = cache.rows("train", fs, mask("train"))
+    tr_mask = mask("train")
+    if train_mask is not None:
+        tr_mask = train_mask if tr_mask is None else tr_mask & train_mask
+    tr, in_tr = cache.rows("train", fs, tr_mask)
     if featurizer is None:
         featurizer = Featurizer(fs, cfg.tfidf, cfg.svd_components, cfg.seed)
         x_train = featurizer.fit_transform(in_tr)

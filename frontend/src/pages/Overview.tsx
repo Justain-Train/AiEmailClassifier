@@ -10,7 +10,7 @@ import { DotMatrix } from "@/components/DotMatrix";
 import { Distribution } from "@/components/Distribution";
 import { ErrorState } from "@/components/ErrorState";
 import { MockBadge, RiskBadge } from "@/components/Badges";
-import { RANGE_BUCKETS, bucketize, cellsFor, type Cell } from "@/lib/activity";
+import { RANGE_BUCKETS, bucketize, shareCells, tierCounts, type Tier } from "@/lib/activity";
 import { DEFAULT_FILTERS, filtersToQuery, type Range } from "@/lib/filters";
 import { formatInt, formatMs, formatPct, formatUsd, parseSender, relativeTime } from "@/lib/format";
 import { headlineMetrics } from "@/lib/metrics";
@@ -23,12 +23,21 @@ const RANGE_TEXT: Record<Range, string> = {
   "30d": "last 30 days",
   all: "last 30 days",
 };
-const CELL_COLOR: Record<Cell, string> = {
-  phishing: "var(--accent)",
-  spam: "rgb(139 124 246 / 0.5)",
-  legitimate: "#2c2c38",
+const TIER_COLOR: Record<Tier, string> = {
+  spam: "var(--accent)",
+  spam_low: "rgb(139 124 246 / 0.4)",
+  legit_low: "#9a9aab",
+  legitimate: "#3a3a48",
   pending: "transparent",
 };
+const TIER_LABEL: Record<Tier, string> = {
+  spam: "Spam · confident",
+  spam_low: "Spam · low confidence",
+  legit_low: "Legitimate · low confidence",
+  legitimate: "Legitimate · confident",
+  pending: "Not classified yet",
+};
+const PHISHING_RING = "0 0 0 1.5px var(--color-text, #ededf2)";
 
 function tickFormatter(range: Range) {
   return (t: number) => {
@@ -59,7 +68,11 @@ export function Overview() {
   const mock = isPlaceholder(stats.data);
   const emails = recent.data?.items ?? [];
   const buckets = bucketize(emails, RANGE_BUCKETS[range], now);
-  const cells = cellsFor(emails, 64);
+  const threshold = model.data?.routing_legit_threshold ?? null;
+  const cells = shareCells(emails, 64, threshold);
+  const tiers = tierCounts(cells);
+  const classifiedInGrid = cells.length - tiers.pending;
+  const lowConfidence = tiers.spam_low + tiers.legit_low;
   const series = (k: "legitimate" | "spam" | "phishing") => buckets.slice(-12).map((b) => b[k]);
   const totalSeries = buckets.slice(-12).map((b) => b.legitimate + b.spam + b.pending);
   const testReport = metrics.data?.test_report ?? null;
@@ -235,28 +248,51 @@ export function Overview() {
         <aside className="flex min-w-0 flex-col gap-5">
           <Panel
             testId="spam-share"
-            title="Spam share"
-            description="Most recent emails, newest first"
+            title="Spam share by ML confidence"
+            description={
+              threshold === null
+                ? "Most recent emails, newest first"
+                : `Most recent ${formatInt(cells.length)} emails, newest first. Low confidence = the model's probability for its label is below the routing threshold (${threshold.toFixed(2)}).`
+            }
           >
-            {n ? (
+            {recent.data ? (
               <div className="flex flex-col gap-4">
                 <div className="flex items-baseline gap-2">
                   <span className="tabular text-[44px] leading-none font-semibold tracking-tight">
-                    {formatInt(n.spam)}
+                    {formatInt(tiers.spam + tiers.spam_low)}
                   </span>
-                  <span className="tabular text-xl text-text-3">/ {formatInt(n.classified)}</span>
-                  <span className="ml-auto text-xs text-text-2">classified spam</span>
+                  <span className="tabular text-xl text-text-3">
+                    / {formatInt(classifiedInGrid)}
+                  </span>
+                  <span className="ml-auto text-right text-xs text-text-2">
+                    ML spam
+                    <br />
+                    <span className="text-text-3" data-testid="low-confidence-count">
+                      {formatInt(lowConfidence)} low confidence
+                    </span>
+                  </span>
                 </div>
+                <Distribution
+                  rows={(["spam", "spam_low", "legit_low", "legitimate"] as const).map((t) => ({
+                    key: t,
+                    label: TIER_LABEL[t],
+                    value: tiers[t],
+                    color: TIER_COLOR[t],
+                  }))}
+                />
                 <div
                   className="grid grid-cols-16 gap-[5px]"
-                  aria-label="Most recent emails by outcome"
+                  aria-label="Most recent emails by ML label and confidence"
                 >
-                  {cells.map((c, i) => (
+                  {cells.map((c) => (
                     <span
-                      key={i}
-                      className={`aspect-square rounded-[3px] ${c === "pending" ? "border border-line-strong" : ""}`}
-                      style={{ background: CELL_COLOR[c] }}
-                      title={c}
+                      key={c.id}
+                      className={`aspect-square rounded-[3px] ${c.tier === "pending" ? "border border-line-strong" : ""}`}
+                      style={{
+                        background: TIER_COLOR[c.tier],
+                        boxShadow: c.phishing ? PHISHING_RING : undefined,
+                      }}
+                      title={`${TIER_LABEL[c.tier]}${c.confidence === null ? "" : ` (${formatPct(c.confidence)})`}${c.phishing ? " · likely phishing (agent finding)" : ""}`}
                     />
                   ))}
                 </div>
@@ -264,23 +300,9 @@ export function Overview() {
                   <span className="flex items-center gap-1.5">
                     <span
                       className="size-2 rounded-[2px]"
-                      style={{ background: CELL_COLOR.phishing }}
+                      style={{ background: TIER_COLOR.spam, boxShadow: PHISHING_RING }}
                     />
-                    Likely phishing
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className="size-2 rounded-[2px]"
-                      style={{ background: CELL_COLOR.spam }}
-                    />
-                    Spam
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span
-                      className="size-2 rounded-[2px]"
-                      style={{ background: CELL_COLOR.legitimate }}
-                    />
-                    Legitimate
+                    Ring = likely phishing (agent finding)
                   </span>
                 </div>
               </div>

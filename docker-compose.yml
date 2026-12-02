@@ -1,8 +1,10 @@
-# BE-7: `docker compose up` = Postgres + backend API. The frontend service is added once Dev 4's
-# frontend/ has a Dockerfile. Copy .env.example to .env first (optional for a mock-only demo).
+# BE-7: `docker compose up --build` = Postgres + backend API + dashboard (http://localhost:8080).
 #
-# Until a real model exists (ML-8) and the real agents land (AG-4), the backend runs on mocks:
-# USE_MOCK_PREDICTOR and USE_FAKE_LLM default to true here. Set both to false in .env for real runs.
+# Real demo: copy .env.example to .env, set GEMINI_API_KEY / LLM_MODEL, USE_MOCK_PREDICTOR=false and
+# USE_FAKE_LLM=false, and have a trained model in artifacts/models/CURRENT (gitignored; ML.md).
+# Without a .env both default to true here, so a clean clone still starts as a mock-only demo.
+# Seed demo emails (needs data/processed + data/splits, ML-1):
+#   docker compose exec backend python -m app.seed -n 30
 services:
   db:
     image: postgres:16
@@ -38,10 +40,23 @@ services:
     volumes:
       # Model and metrics are produced offline by Dev 1 (PRD D-8); the API only reads them.
       - ./artifacts:/app/artifacts:ro
+      # Read only by the seed script (BE-6); the API never reads data/.
+      - ./data:/app/data:ro
     ports:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_API_KEY: ${VITE_API_KEY:-}
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
         condition: service_healthy
 
 volumes:
