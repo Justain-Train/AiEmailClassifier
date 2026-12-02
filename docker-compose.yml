@@ -1,4 +1,8 @@
-# BE-1: Postgres for local dev and backend tests. backend + frontend services are added in BE-7.
+# BE-7: `docker compose up` = Postgres + backend API. The frontend service is added once Dev 4's
+# frontend/ has a Dockerfile. Copy .env.example to .env first (optional for a mock-only demo).
+#
+# Until a real model exists (ML-8) and the real agents land (AG-4), the backend runs on mocks:
+# USE_MOCK_PREDICTOR and USE_FAKE_LLM default to true here. Set both to false in .env for real runs.
 services:
   db:
     image: postgres:16
@@ -16,6 +20,29 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside compose the DB host is the service name, whatever .env says.
+      DATABASE_URL: postgresql+psycopg://phish:phish@db:5432/phish
+      MODEL_DIR: /app/artifacts/models/CURRENT
+      METRICS_DIR: /app/artifacts/metrics
+      USE_MOCK_PREDICTOR: ${USE_MOCK_PREDICTOR:-true}
+      USE_FAKE_LLM: ${USE_FAKE_LLM:-true}
+    volumes:
+      # Model and metrics are produced offline by Dev 1 (PRD D-8); the API only reads them.
+      - ./artifacts:/app/artifacts:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
