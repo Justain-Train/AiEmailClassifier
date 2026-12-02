@@ -48,7 +48,7 @@ The goal and deliverables come from `Project Proposal-1.pdf` via PRD.md.
 - Python 3.12, `uv`, ruff (lint + format), mypy (strict for `contracts`, `agents`, `backend`), pytest. Type-hint all public functions.
 - TypeScript strict, ESLint + Prettier, Vitest, Playwright.
 - Branches: `<area>-<task-id>-<slug>` (e.g. `agents-ag-1-grounding`). Small PRs that reference the task ID.
-- Use the Anthropic SDK as documented. Don't guess SDK method names; check the docs.
+- LLM provider is Google Gemini via the `google-genai` SDK, imported only in `agents/src/agents/llm.py`. Don't guess SDK method names; check the current docs.
 
 ## Definition of done
 

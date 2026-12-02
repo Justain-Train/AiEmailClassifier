@@ -17,7 +17,7 @@ agents/src/agents/
   explanation.py
   grounding.py         pure functions: substring checks, evidence/key-point validation
   sanitize.py          untrusted-content wrapping, truncation
-  llm.py               LLMClient protocol, AnthropicLLMClient, FakeLLMClient
+  llm.py               LLMClient protocol, GeminiLLMClient, FakeLLMClient
   config.py            AgentConfig (pydantic-settings)
   prompts.py           loads prompts/*.md, exposes PROMPT_VERSION
 agents/prompts/
@@ -99,10 +99,13 @@ Policy:
 
 ## 7. LLM client
 
-- Official `anthropic` Python SDK. `AnthropicLLMClient` uses `client.messages.parse()` with the Pydantic output model (structured outputs via `output_config.format`).
-- Model `LLM_MODEL` (default `claude-opus-5-5`). Thinking cannot be disabled on this model; depth and cost are controlled by `output_config.effort` from `LLM_EFFORT` (start at `low`, raise only if the dev-set eval shows a gain). Switching to a cheaper model is a team decision (PRD OQ-3), made by comparing dev-set scores.
-- Handle `stop_reason == "refusal"` explicitly (the run is marked `failed`, with the reason). Enable the server-side refusal fallback (`fallbacks: "default"` with the beta flag `server-side-fallback-2026-07-01`) and record which model actually answered.
-- Retries: the SDK `max_retries=LLM_MAX_RETRIES` handles 429/5xx/timeouts. The schema/grounding corrective retry is ours (max 1).
+- Provider: **Google Gemini** (PRD D-4), via the official `google-genai` Python SDK. `GeminiLLMClient` is the only file that imports it.
+- Structured output: request JSON with a response schema built from the Pydantic output model (`response_mime_type="application/json"` + `response_schema`), with the prompt as the system instruction. Gemini's schema support is a subset of JSON Schema, so **always re-validate the response with Pydantic**. Never trust the parsed object blindly.
+- Model: `LLM_MODEL` (chosen under PRD OQ-3 by comparing dev-set scores across a Flash-tier and a Pro-tier model). Use low temperature for repeatable output. Record the exact model id on every `agent_runs` row.
+- Safety blocks: if the prompt or response is blocked (a block reason in the prompt feedback, or a safety finish reason), mark the run `failed` with the reason. Phishing text can trigger safety filters, so measure the block rate on the dev set. Adjust safety settings only if blocks are frequent, and write the change down.
+- Retries: retry 429/5xx/timeouts with exponential backoff up to `LLM_MAX_RETRIES` (use the SDK's retry options if available, otherwise a small wrapper). The schema/grounding corrective retry is ours (max 1).
+- Tokens: read the input and output token counts from the response's usage metadata.
+- Verify SDK method names against the current `google-genai` docs before writing code; don't write them from memory.
 - Timeout `LLM_TIMEOUT_SECONDS` per call.
 - Cost = tokens × `LLM_PRICE_*_PER_MTOK` (from env, so price changes need no code change).
 - `FakeLLMClient`: returns canned, schema-valid responses keyed by fixture id. It is used in every unit/integration test and whenever `USE_FAKE_LLM=true`.
@@ -144,4 +147,4 @@ An LLM judge may pre-score relevance and usefulness, but only if its agreement w
 - `route()`: table-driven tests for every reason.
 - Orchestrator with `FakeLLMClient`: success, schema failure → retry → success, schema failure ×2 → invalid_output, timeout → failed, all evidence ungrounded → invalid_output.
 - Injection fixtures (§6).
-- One opt-in live smoke test (`pytest -m live`, needs `ANTHROPIC_API_KEY`). It never runs in CI by default.
+- One opt-in live smoke test (`pytest -m live`, needs `GEMINI_API_KEY`). It never runs in CI by default.

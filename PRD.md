@@ -132,7 +132,7 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | D-1 | **Binary labels `legitimate` / `spam`**, taken directly from the dataset's label (spam includes phishing). No class is derived from the source corpus. Phishing is an agent finding (`likely_phishing`), not an ML class. | **Accepted (2026-12-01)** |
 | D-2 | Calibrated probabilities. Routing rule FR-RT-1, with `T_legit` tuned on validation. | Proposed |
 | D-3 | Selection metric: **spam recall at legitimate-FPR ≤ 1 %** on validation. Tie-break: macro-F1. Constraint: NFR-1. | Proposed |
-| D-4 | LLM provider: Anthropic Claude via the official `anthropic` Python SDK with structured outputs. Default model `claude-opus-5-5`, configurable via `LLM_MODEL`. | Proposed (OQ-3) |
+| D-4 | LLM provider: **Google Gemini** via the official `google-genai` Python SDK with JSON-schema structured output, for both agents. Model set by `LLM_MODEL` (exact model chosen under OQ-3). Provider code is isolated behind `LLMClient`, so switching later touches one class. | **Accepted (2026-12-01)** |
 | D-5 | Submission is synchronous for ML; agents run as a FastAPI background task and the UI polls status. No Celery or Redis. | Proposed |
 | D-6 | Shared typed contracts live in `contracts/` (Pydantic v2). FastAPI's OpenAPI spec generates the frontend TS types. Markdown docs link to them and do not duplicate field lists once the code exists. | Accepted |
 | D-7 | Stack: Python 3.12, `uv` workspace, SQLAlchemy 2 + Alembic + psycopg 3, React + TS + Vite, TanStack Query, Recharts, MSW. | Proposed |
@@ -156,7 +156,7 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 |---|---|---|---|
 | OQ-1 | How strongly do corpus artefacts (era, formatting, Enron vocabulary) predict the label? Some corpora are mostly one class, so the model may learn "which corpus" rather than "is this spam". | End of Phase 1 | Trustworthiness of ML metrics (R-1) |
 | OQ-2 | ~~Three-class labels / Nigerian_Fraud mapping~~ | — | Resolved by D-1 (binary) |
-| OQ-3 | LLM budget for development and evaluation, and which model to use. Default is `claude-opus-5-5`; a cheaper model is a team decision, made after measuring quality on the agent dev set. | Phase 2 start | Agents |
+| OQ-3 | LLM budget for development and evaluation, and which Gemini model to use (a cheaper Flash-tier model vs a Pro-tier model). Decide by comparing quality on the agent dev set. Also confirm whether the free tier's data-use terms are acceptable (the dataset is public, but submitted demo emails may not be). | Phase 2 start | Agents |
 | OQ-4 | Does "agents grab emails" (proposal) require a mailbox connector, or is API/seed submission acceptable? | Phase 1 | Scope |
 | OQ-5 | Project timeline: how many weeks each phase lasts. | Now | TASKS |
 | OQ-6 | Who are the human raters for explanation quality, and how many? | Phase 2 | TESTING §6 |
@@ -172,7 +172,7 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | R-4 | Near-duplicates across splits inflate scores | Medium | Dedup on normalised text before splitting; split-overlap test |
 | R-5 | LLM hallucinated evidence | High | Substring grounding check, retry, drop and count (AGENTS.md §5) |
 | R-6 | Prompt injection inside an email | Medium | Delimited untrusted input, no side-effecting tools, injection test fixtures |
-| R-7 | LLM cost or latency is too high | Medium | Routing, `LLM_EFFORT`, cost tracking, kill switch |
+| R-7 | LLM cost or latency is too high | Medium | Routing, model choice (`LLM_MODEL`), cost tracking, kill switch |
 | R-8 | Agent quality cannot be measured without labels | High | Gold set (AGENTS.md §8) scheduled as an explicit task |
 | R-9 | Contract drift between workstreams | Medium | `contracts/` package, OpenAPI-generated TS types, contract tests |
 | R-10 | Transformer training is slow or unavailable | Low | Classical models are the baseline; transformer results are reported if feasible |

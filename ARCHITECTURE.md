@@ -18,7 +18,7 @@ contracts (§4)**, the data flow, the database schema and deployment.
                                                  │      ▼                ▼                    │
                                                  │  ml.inference     agents.orchestrator      │
                                                  │  (Dev 1, in-proc) (Dev 2, in-proc)         │
-                                                 │      │                │  ──▶ Claude API    │
+                                                 │      │                │  ──▶ Gemini API    │
                                                  │      ▼                ▼                    │
                                                  │        PostgreSQL (SQLAlchemy)             │
                                                  └───────────────────────────────────────────┘
@@ -70,7 +70,7 @@ class Orchestrator:
     def run(self, email: EmailInput, prediction: MLPrediction,
             features: EmailFeatures) -> AgentOutcome: ...                      # never raises; failures are in the outcome
 
-class LLMClient(Protocol): ...        # AnthropicLLMClient, FakeLLMClient
+class LLMClient(Protocol): ...        # GeminiLLMClient, FakeLLMClient
 ```
 
 Both mocks (`MockPredictor`, `FakeLLMClient`) exist from Phase 1, so the backend and its tests never

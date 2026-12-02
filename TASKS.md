@@ -45,7 +45,7 @@ Each task: **ID · owner · depends on · acceptance criteria.** A task is done 
 | ML-7 | Dev 1 | ML-5 | Training-size experiments (10–100 %, 3 seeds classical) | `training_size.json` |
 | ML-8 | Dev 1 | ML-5, ML-6 | Calibrate, choose `T_legit`, select the served model by D-3; set `CURRENT` | `model_info.json` has the threshold; selection rationale written; Dev 2 agrees with the routing rate |
 | ML-9 | Dev 1 | ML-5 | Feature analysis (coefficients, permutation importance, ablations) | `feature_analysis.json` + plots |
-| AG-4 | Dev 2 | AG-2 | `AnthropicLLMClient`: structured outputs, effort, retries, timeouts, refusal handling, cost | Live smoke test passes; tokens and cost recorded |
+| AG-4 | Dev 2 | AG-2 | `GeminiLLMClient`: JSON-schema output + Pydantic re-validation, retries, timeouts, safety-block handling, cost | Live smoke test passes; tokens and cost recorded |
 | AG-5 | Dev 2 | AG-4 | Injection fixtures + hardening (AGENTS.md §6) | All injection fixtures behave as specified |
 | AG-6 | Dev 2 (all annotate) | ML-1, AG-3 | Build the 200-email gold set (50 dev / 150 test); double-annotate 50 | Gold files committed; κ reported |
 | AG-7 | Dev 2 | AG-4, AG-6 | Eval runner; iterate prompts on the **dev** set only | `agents/eval/RESULTS.md` has dev rows per prompt version |
