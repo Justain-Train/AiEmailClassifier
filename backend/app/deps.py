@@ -55,7 +55,9 @@ def build_orchestrator(settings: Settings, predictor: Predictor) -> Orchestrator
             "agents.orchestrator is not available. Set USE_FAKE_LLM=true for development."
         ) from None
     llm = agents_llm.FakeLLMClient() if settings.use_fake_llm else agents_llm.GeminiLLMClient()
-    config = agents_config.AgentConfig(routing_legit_threshold=threshold)
+    config = agents_config.AgentConfig(
+        routing_legit_threshold=threshold, agents_enabled=settings.agents_enabled
+    )
     return cast(Orchestrator, agents_orch.Orchestrator(llm, config))
 
 
