@@ -4,7 +4,11 @@ name = "agents"
 version = "0.1.0"
 description = "Investigation and Explanation agents (Dev 2)"
 requires-python = ">=3.12"
-dependencies = ["contracts"]
+dependencies = [
+    "contracts",
+    "google-genai>=3.6.1",
+    "pydantic-settings>=2.6",
+]
 
 [tool.uv.sources]
 contracts = { workspace = true }

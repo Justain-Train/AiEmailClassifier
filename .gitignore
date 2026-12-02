@@ -32,3 +32,6 @@ frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Local Claude Code subagents (personal workflow, not shared)
+.claude/agents/

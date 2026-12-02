@@ -139,6 +139,11 @@ Email → preprocessing/features → ML classifier → label + calibrated confid
 | D-8 | Model metrics shown in the dashboard come from versioned JSON files written by the ML pipeline (`artifacts/metrics/`), not computed by the backend. | Accepted |
 | D-9 | Auth: a single optional API key (`X-API-Key`). | Proposed |
 | D-10 | The Investigation Agent is a single structured LLM call over precomputed deterministic signals (URL/sender analysis done in code). A multi-step tool-using loop is a stretch goal, adopted only if evaluation shows it helps. | Proposed |
+| D-11 | Grounding check details (AGENTS.md §5, AG-1). Quotes are matched against the **original** email fields, not the sanitized prompt text. Both sides are NFC-normalised, non-breaking spaces and other Unicode whitespace become plain spaces, and runs of whitespace collapse to one. Matching stays **case-sensitive**. A quote's claimed location must match where it is found. A `url` element is matched against the URL list extracted into `EmailFeatures`, not the raw body. | Proposed (Dev 2) |
+| D-12 | Routing (AG-1): an `MLPrediction` without `probabilities["legitimate"]` is an error. The router does not assume a value. | Proposed (Dev 2) |
+| D-13 | When grounding drops evidence or elements, the agent's `risk` and `likely_phishing` are kept as-is, and the dropped items are recorded in the grounding report. They are not recalculated, because the spec defines no recalculation rule. | Proposed (Dev 2) |
+| D-14 | If the Explanation Agent fails or returns invalid output, the grounded `InvestigationResult` is still stored. `explanation` is `null`, and only the explanation's `AgentRunMeta` is marked `failed` / `invalid_output`. The explanation is never run when the investigation did not succeed. | Proposed (Dev 2) |
+| D-15 | Risk rubric (AGENTS.md §3): any credential or payment request is `high`, with or without a link, because asking for the secret is itself the harvest. Spoofing is `high` only together with a link. Prompts `investigation@v1`/`@v2` and `agents/eval/ANNOTATION.md` use the same rule. | Proposed (Dev 2) |
 
 ## 8. Assumptions to validate
 

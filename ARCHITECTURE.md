@@ -69,6 +69,8 @@ class Orchestrator:
     def route(self, prediction: MLPrediction) -> RoutingDecision: ...          # pure, no I/O
     def run(self, email: EmailInput, prediction: MLPrediction,
             features: EmailFeatures) -> AgentOutcome: ...                      # never raises; failures are in the outcome
+    def explain(self, prediction: MLPrediction, investigation: InvestigationResult,
+                email: EmailInput | None = None) -> AgentOutcome: ...          # never raises; re-runs only the Explanation Agent; email adds sender/subject
 
 class LLMClient(Protocol): ...        # GeminiLLMClient, FakeLLMClient
 ```
